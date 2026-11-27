@@ -31,6 +31,16 @@ OrderItem.hasMany(models.ReturnItem, {
   foreignKey: "orderItemId",
   as: "returnItems",
 });
+
+
+      // Each order item can have only one review.
+      OrderItem.hasOne(models.Review, {
+        foreignKey: "order_item_id",
+        as: "review",
+        onDelete: "RESTRICT",
+        onUpdate: "CASCADE",
+      });
+
     }
   }
 

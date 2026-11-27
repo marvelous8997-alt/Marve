@@ -9,6 +9,8 @@ import axios from "axios";
 import {
   sendOtpService,
   verifyOtpService,
+  sendContactLinkOtpService,
+  verifyContactLinkOtpService,
 } from "@/src/services/user/auth.service";
 
 import {
@@ -23,6 +25,8 @@ import {
 import type {
   SendOtpFormValues,
   VerifyOtpFormValues,
+  SendContactLinkOtpFormValues,
+  VerifyContactLinkOtpFormValues,
 } from "@/src/validations/user/auth.validation";
 
 import type { AuthUser } from "@/src/types/user/auth.types";
@@ -78,6 +82,11 @@ export default function useAuth() {
 
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isSendingContactLinkOtp, setIsSendingContactLinkOtp] =
+  useState(false);
+
+const [isVerifyingContactLinkOtp, setIsVerifyingContactLinkOtp] =
+  useState(false);
 
   /* ========================= AUTH SYNC ========================= */
 
@@ -193,9 +202,97 @@ export default function useAuth() {
     []
   );
 
-  /* ========================= UPDATE AUTH USER ========================= */
+  /* ========================= SEND CONTACT LINK OTP ========================= */
 
-/* ========================= UPDATE AUTH USER ========================= */
+const sendContactLinkOtp = useCallback(
+  async (values: SendContactLinkOtpFormValues) => {
+    setIsSendingContactLinkOtp(true);
+    setError(null);
+
+    try {
+      const response = await sendContactLinkOtpService(values);
+
+      if (!response.success || !response.data) {
+        throw new Error(
+          response.message || "Unable to send verification OTP."
+        );
+      }
+
+      toast.success(
+        response.message || "Verification OTP sent successfully."
+      );
+
+      return response.data;
+    } catch (err: unknown) {
+      const message = getAuthErrorMessage(
+        err,
+        "Unable to send verification OTP. Please try again."
+      );
+
+      setError(message);
+      toast.error(message);
+
+      throw err;
+    } finally {
+      setIsSendingContactLinkOtp(false);
+    }
+  },
+  []
+);
+
+/* =========================
+   SYNC AUTH USER
+========================= */
+
+const syncUser = useCallback((updatedUser: AuthUser) => {
+  saveUser(updatedUser);
+  setUser(updatedUser);
+
+  window.dispatchEvent(new Event("marve-auth-changed"));
+}, []);
+
+/* ========================= VERIFY CONTACT LINK OTP ========================= */
+
+const verifyContactLinkOtp = useCallback(
+  async (values: VerifyContactLinkOtpFormValues) => {
+    setIsVerifyingContactLinkOtp(true);
+    setError(null);
+
+    try {
+      const response = await verifyContactLinkOtpService(values);
+
+      if (!response.success || !response.data?.user) {
+        throw new Error(
+          response.message || "Contact verification failed."
+        );
+      }
+
+      const updatedUser = response.data.user;
+
+      // Sync updated server user with local storage and auth state
+      syncUser(updatedUser);
+
+      toast.success(
+        response.message || "Contact verified and linked successfully."
+      );
+
+      return updatedUser;
+    } catch (err: unknown) {
+      const message = getAuthErrorMessage(
+        err,
+        "Contact verification failed. Please try again."
+      );
+
+      setError(message);
+      toast.error(message);
+
+      throw err;
+    } finally {
+      setIsVerifyingContactLinkOtp(false);
+    }
+  },
+  []
+);
 
 /* ========================= UPDATE AUTH USER ========================= */
 
@@ -240,23 +337,32 @@ const updateUser = useCallback(
 
   /* ========================= RETURN ========================= */
 
-  return {
-    user,
-    updateUser,
+return {
+  user,
+  updateUser,
+  syncUser,
+  isAuthenticated: Boolean(user && getAccessToken()),
+  isAuthReady,
+  error,
+  otpSent,
+  isSendingOtp,
+  isVerifyingOtp,
 
-    isAuthenticated: Boolean(user && getAccessToken()),
-    isAuthReady,
+  isLoading:
+    isSendingOtp ||
+    isVerifyingOtp ||
+    isSendingContactLinkOtp ||
+    isVerifyingContactLinkOtp,
 
-    error,
-    otpSent,
+  sendOtp,
+  verifyOtp,
+  sendContactLinkOtp,
+  verifyContactLinkOtp,
 
-    isSendingOtp,
-    isVerifyingOtp,
-    isLoading: isSendingOtp || isVerifyingOtp,
+  isSendingContactLinkOtp,
+  isVerifyingContactLinkOtp,
 
-    sendOtp,
-    verifyOtp,
-    logout,
-    clearError,
-  };
+  logout,
+  clearError,
+};
 }

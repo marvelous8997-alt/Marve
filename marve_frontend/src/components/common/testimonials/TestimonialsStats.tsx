@@ -1,15 +1,32 @@
+
 "use client";
 
-import { Heart, MessageCircle, Star, UsersRound } from "lucide-react";
+import {
+  Heart,
+  MessageCircle,
+  Star,
+  UsersRound,
+} from "lucide-react";
 
-import { TESTIMONIALS } from "@/src/constants/testimonialsData";
+import type {
+  UserTestimonial,
+} from "@/src/types/user/testimonial.types";
 
-export default function TestimonialsStats() {
-  const totalReviews = TESTIMONIALS.length;
+interface TestimonialsStatsProps {
+  testimonials: UserTestimonial[];
+  isLoading: boolean;
+}
 
-  const totalRating = TESTIMONIALS.reduce(
-    (sum, testimonial) => sum + testimonial.rating,
-    0,
+export default function TestimonialsStats({
+  testimonials,
+  isLoading,
+}: TestimonialsStatsProps) {
+  const totalReviews = testimonials.length;
+
+  const totalRating = testimonials.reduce(
+    (sum, testimonial) =>
+      sum + Number(testimonial.rating || 0),
+    0
   );
 
   const averageRating =
@@ -17,8 +34,8 @@ export default function TestimonialsStats() {
       ? (totalRating / totalReviews).toFixed(1)
       : "0.0";
 
-  const fiveStarReviews = TESTIMONIALS.filter(
-    (testimonial) => testimonial.rating === 5,
+  const fiveStarReviews = testimonials.filter(
+    (testimonial) => Number(testimonial.rating) === 5
   ).length;
 
   const fiveStarPercentage =
@@ -29,21 +46,21 @@ export default function TestimonialsStats() {
   const stats = [
     {
       icon: Star,
-      value: averageRating,
+      value: isLoading ? "—" : averageRating,
       label: "Average Rating",
       description: "Based on customer reviews",
       showStars: true,
     },
     {
       icon: MessageCircle,
-      value: totalReviews.toString(),
+      value: isLoading ? "—" : totalReviews.toString(),
       label: "Customer Reviews",
       description: "Shared experiences",
       showStars: false,
     },
     {
       icon: Heart,
-      value: `${fiveStarPercentage}%`,
+      value: isLoading ? "—" : `${fiveStarPercentage}%`,
       label: "5-Star Reviews",
       description: "Customers rated us highly",
       showStars: false,

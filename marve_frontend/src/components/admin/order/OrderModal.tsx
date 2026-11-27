@@ -2,18 +2,14 @@
 
 import { X } from "lucide-react";
 import { useEffect } from "react";
-
 import OrderDetails from "@/src/components/admin/order/OrderDetails";
-
 import type { Order } from "@/src/types/admin/order.types";
 
 /* ========================= Props ========================= */
 
 interface OrderModalProps {
   isOpen: boolean;
-
   order?: Order | null;
-
   onClose: () => void;
 }
 
@@ -28,11 +24,8 @@ export default function OrderModal({
 
   useEffect(() => {
     if (!isOpen) return;
-
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
-
     return () => {
       document.body.style.overflow = previousOverflow;
     };
@@ -42,15 +35,12 @@ export default function OrderModal({
 
   useEffect(() => {
     if (!isOpen) return;
-
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
       }
     };
-
     document.addEventListener("keydown", handleEscape);
-
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };

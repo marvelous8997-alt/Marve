@@ -16,34 +16,14 @@ import {
 } from "lucide-react";
 
 import type {
-  ProductReview,
+  AdminReview,
   ReviewStatus,
-} from "@/src/components/admin/review/ReviewTable";
+} from "@/src/types/admin/review.types";
 
 /* ========================= Types ========================= */
 
 interface ReviewDetailsProps {
-  review: ProductReview;
-}
-
-/* ========================= Helpers ========================= */
-
-function formatDate(date?: string) {
-  if (!date) {
-    return "";
-  }
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date;
-  }
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  review: AdminReview;
 }
 
 function formatDateTime(date?: string) {
@@ -130,7 +110,7 @@ function RatingStars({
   rating,
   size = 18,
 }: {
-  rating: ProductReview["rating"];
+  rating: AdminReview["rating"];
   size?: number;
 }) {
   return (
@@ -199,6 +179,13 @@ function InfoCard({
 export default function ReviewDetails({
   review,
 }: ReviewDetailsProps) {
+  const productImageUrl =
+  review.productImage ||
+  review.product?.images?.find(
+    (image) => image.is_primary || image.isPrimary
+  )?.image_url ||
+  review.product?.images?.[0]?.image_url;
+
   return (
     <div className="space-y-5">
 
@@ -211,25 +198,25 @@ export default function ReviewDetails({
 
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
 
-            {/* Product Image */}
+{/* Product Image */}
 
-            <div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-[#F8F5F0] sm:h-32 sm:w-32">
-              {review.productImage ? (
-                <Image
-                  src={review.productImage}
-                  alt={review.productName}
-                  fill
-                  sizes="128px"
-                  className="object-cover"
-                />
-              ) : (
-                <Package
-                  size={42}
-                  strokeWidth={1.35}
-                  className="text-[#6B3E1E]"
-                />
-              )}
-            </div>
+<div className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-[#F8F5F0] sm:h-32 sm:w-32">
+  {productImageUrl ? (
+    <Image
+      src={productImageUrl}
+      alt={review.productName || "Product"}
+      fill
+      sizes="128px"
+      className="object-cover transition-transform duration-300 hover:scale-105"
+    />
+  ) : (
+    <Package
+      size={42}
+      strokeWidth={1.35}
+      className="text-[#6B3E1E]"
+    />
+  )}
+</div>
 
             {/* Main Review Info */}
 
@@ -481,6 +468,75 @@ export default function ReviewDetails({
             </div>
           </div>
         </div>
+
+{/* Review Media */}
+
+{review.media?.length > 0 && (
+  <div className="mt-5">
+    <div className="mb-3 flex items-center justify-between">
+      <div>
+        <h4 className="text-xs font-semibold text-[#29231F]">
+          Review Attachments
+        </h4>
+
+        <p className="mt-1 text-[10px] text-[#A0958C]">
+          Photos and videos uploaded by the customer
+        </p>
+      </div>
+
+      <span className="rounded-full bg-[#F8F5F0] px-2.5 py-1 text-[10px] font-semibold text-[#6B3E1E]">
+        {review.media.length} Files
+      </span>
+    </div>
+
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {review.media.map((media) => (
+        <div
+          key={media.uuid || media.id}
+          className="group overflow-hidden rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0] transition-all duration-200 hover:border-[#A66A32]/40 hover:shadow-md"
+        >
+          <div className="relative aspect-square overflow-hidden bg-[#F3F0ED]">
+            {media.mediaType === "VIDEO" ? (
+              <video
+                src={media.mediaUrl}
+                controls
+                preload="metadata"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <a
+                href={media.mediaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block h-full w-full"
+              >
+                <Image
+                  src={media.mediaUrl}
+                  alt={`Review attachment by ${review.customerName}`}
+                  fill
+                  sizes="(max-width: 640px) 50vw, 200px"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </a>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+            <span className="truncate text-[10px] font-semibold text-[#665B53]">
+              {media.mediaType === "VIDEO"
+                ? "Video Attachment"
+                : "Image Attachment"}
+            </span>
+
+            <span className="shrink-0 rounded-md bg-white px-1.5 py-1 text-[9px] font-semibold text-[#8A7D72]">
+              {media.mediaType}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
       </section>
 
       {/* ========================= Order Information ========================= */}

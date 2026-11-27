@@ -10,53 +10,29 @@ import {
 } from "lucide-react";
 
 import ReviewActionMenu from "@/src/components/admin/review/ReviewActionMenu";
-
-/* ========================= Types ========================= */
-
-export type ReviewStatus =
-  | "PENDING"
-  | "APPROVED"
-  | "HIDDEN";
-
-export interface ProductReview {
-  id: number | string;
-
-  customerId: number | string;
-  customerName: string;
-  customerEmail: string;
-  customerPhone?: string;
-
-  productId: number | string;
-  productName: string;
-  productImage?: string;
-  productSku: string;
-
-  orderId: number | string;
-  orderNumber: string;
-
-  rating: 1 | 2 | 3 | 4 | 5;
-  comment: string;
-
-  status: ReviewStatus;
-
-  createdAt: string;
-  updatedAt?: string;
-}
+import type {
+  AdminReview,
+  ReviewStatus,
+} from "@/src/types/admin/review.types";
 
 /* ========================= Props ========================= */
 
 interface ReviewTableProps {
-  reviews: ProductReview[];
+  reviews: AdminReview[];
 
-  onView?: (review: ProductReview) => void;
-  onApprove?: (review: ProductReview) => void;
-  onHide?: (review: ProductReview) => void;
-  onDelete?: (review: ProductReview) => void;
+  onView?: (review: AdminReview) => void;
+  onApprove?: (review: AdminReview) => void;
+  onHide?: (review: AdminReview) => void;
+  onDelete?: (review: AdminReview) => void;
+
+  isApproving?: boolean;
+  isHiding?: boolean;
+  isDeleting?: boolean;
 }
 
 /* ========================= Helpers ========================= */
 
-function formatDate(value?: string) {
+function formatDate(value?: string | null) {
   if (!value) return "—";
 
   const date = new Date(value);
@@ -120,8 +96,8 @@ function getStatusDotClass(status: ReviewStatus) {
   }
 }
 
-function getReviewPreview(comment: string) {
-  const trimmedComment = comment.trim();
+function getReviewPreview(comment?: string | null) {
+  const trimmedComment = comment?.trim() ?? "";
 
   if (!trimmedComment) {
     return "No review comment";
@@ -140,7 +116,7 @@ function RatingStars({
   rating,
   size = 13,
 }: {
-  rating: ProductReview["rating"];
+  rating: AdminReview["rating"];
   size?: number;
 }) {
   return (
@@ -174,6 +150,9 @@ export default function ReviewTable({
   onApprove,
   onHide,
   onDelete,
+  isApproving = false,
+  isHiding = false,
+  isDeleting = false,
 }: ReviewTableProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-white shadow-[0_4px_18px_rgba(41,35,31,0.035)]">
@@ -268,7 +247,7 @@ export default function ReviewTable({
                           src={review.productImage}
                           alt={review.productName}
                           fill
-                          sizes="44px"
+                          sizes="48px"
                           className="object-cover"
                         />
                       ) : (
@@ -369,12 +348,12 @@ export default function ReviewTable({
 
                 <td className="px-4 py-4 text-right">
                   <ReviewActionMenu
-                    review={review}
-                    onView={onView}
-                    onApprove={onApprove}
-                    onHide={onHide}
-                    onDelete={onDelete}
-                  />
+  review={review}
+  onView={onView}
+  onApprove={onApprove}
+  onHide={onHide}
+  onDelete={onDelete}
+/>
                 </td>
               </tr>
             ))}
@@ -432,12 +411,12 @@ export default function ReviewTable({
                   </div>
 
                   <ReviewActionMenu
-                    review={review}
-                    onView={onView}
-                    onApprove={onApprove}
-                    onHide={onHide}
-                    onDelete={onDelete}
-                  />
+  review={review}
+  onView={onView}
+  onApprove={onApprove}
+  onHide={onHide}
+  onDelete={onDelete}
+/>
                 </div>
 
                 {/* Customer */}

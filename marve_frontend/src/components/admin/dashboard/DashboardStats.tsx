@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -9,9 +10,18 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import type { DashboardStats as DashboardStatsType } from "@/src/types/admin/dashboard.types";
+
+/* ========================= Props ========================= */
+
+interface DashboardStatsProps {
+  stats: DashboardStatsType | null;
+  isLoading?: boolean;
+}
+
 /* ========================= Types ========================= */
 
-interface DashboardStat {
+interface DashboardStatItem {
   id: number;
   title: string;
   value: string;
@@ -21,50 +31,109 @@ interface DashboardStat {
   icon: React.ElementType;
 }
 
-/* ========================= Data ========================= */
+/* ========================= Helpers ========================= */
 
-const DASHBOARD_STATS: DashboardStat[] = [
-  {
-    id: 1,
-    title: "Total Sales",
-    value: "₹2,48,560",
-    change: "12.8%",
-    changeLabel: "vs last month",
-    trend: "up",
-    icon: CircleDollarSign,
-  },
-  {
-    id: 2,
-    title: "Total Orders",
-    value: "1,284",
-    change: "8.4%",
-    changeLabel: "vs last month",
-    trend: "up",
-    icon: ShoppingCart,
-  },
-  {
-    id: 3,
-    title: "Total Customers",
-    value: "3,642",
-    change: "5.2%",
-    changeLabel: "vs last month",
-    trend: "up",
-    icon: UsersRound,
-  },
-  {
-    id: 4,
-    title: "Total Products",
-    value: "286",
-    change: "2.1%",
-    changeLabel: "vs last month",
-    trend: "down",
-    icon: Package,
-  },
-];
+const formatCurrency = (value: number): string => {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(value);
+};
+
+const formatNumber = (value: number): string => {
+  return new Intl.NumberFormat("en-IN").format(value);
+};
+
+const formatChange = (value: number): string => {
+  const absoluteValue = Math.abs(value);
+
+  return `${absoluteValue.toFixed(1)}%`;
+};
+
+const getSafeNumber = (value: unknown): number => {
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : 0;
+};
 
 /* ========================= Component ========================= */
 
-export default function DashboardStats() {
+export default function DashboardStats({
+  stats,
+  isLoading = false,
+}: DashboardStatsProps) {
+  /* ========================= Dynamic Stats ========================= */
+
+  const dashboardStats: DashboardStatItem[] = [
+    {
+      id: 1,
+      title: "Total Sales",
+      value: formatCurrency(
+        getSafeNumber(stats?.totalSales.value)
+      ),
+      change: formatChange(
+        getSafeNumber(stats?.totalSales.change)
+      ),
+      changeLabel: "vs last month",
+      trend:
+        getSafeNumber(stats?.totalSales.change) >= 0
+          ? "up"
+          : "down",
+      icon: CircleDollarSign,
+    },
+    {
+      id: 2,
+      title: "Total Orders",
+      value: formatNumber(
+        getSafeNumber(stats?.totalOrders.value)
+      ),
+      change: formatChange(
+        getSafeNumber(stats?.totalOrders.change)
+      ),
+      changeLabel: "vs last month",
+      trend:
+        getSafeNumber(stats?.totalOrders.change) >= 0
+          ? "up"
+          : "down",
+      icon: ShoppingCart,
+    },
+    {
+      id: 3,
+      title: "Total Customers",
+      value: formatNumber(
+        getSafeNumber(stats?.totalCustomers.value)
+      ),
+      change: formatChange(
+        getSafeNumber(stats?.totalCustomers.change)
+      ),
+      changeLabel: "vs last month",
+      trend:
+        getSafeNumber(stats?.totalCustomers.change) >= 0
+          ? "up"
+          : "down",
+      icon: UsersRound,
+    },
+    {
+      id: 4,
+      title: "Total Products",
+      value: formatNumber(
+        getSafeNumber(stats?.totalProducts.value)
+      ),
+      change: formatChange(
+        getSafeNumber(stats?.totalProducts.change)
+      ),
+      changeLabel: "vs last month",
+      trend:
+        getSafeNumber(stats?.totalProducts.change) >= 0
+          ? "up"
+          : "down",
+      icon: Package,
+    },
+  ];
+
+  /* ========================= Component ========================= */
+
   return (
     <section>
       {/* Section Heading */}
@@ -82,7 +151,7 @@ export default function DashboardStats() {
       {/* Stats Grid */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {DASHBOARD_STATS.map((stat) => {
+        {dashboardStats.map((stat) => {
           const Icon = stat.icon;
           const isPositive = stat.trend === "up";
 
@@ -100,7 +169,11 @@ export default function DashboardStats() {
                   </p>
 
                   <p className="mt-2 text-2xl font-semibold tracking-tight text-[#29231F]">
-                    {stat.value}
+                    {isLoading ? (
+                      <span className="inline-block h-7 w-28 animate-pulse rounded-md bg-[#F8F5F0]" />
+                    ) : (
+                      stat.value
+                    )}
                   </p>
                 </div>
 
@@ -117,31 +190,41 @@ export default function DashboardStats() {
               {/* Bottom Row */}
 
               <div className="mt-5 flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${
-                    isPositive
-                      ? "bg-[#F1F7F2] text-[#4F7A58]"
-                      : "bg-[#FBF3ED] text-[#A66A32]"
-                  }`}
-                >
-                  {isPositive ? (
-                    <ArrowUpRight
-                      size={12}
-                      strokeWidth={2}
-                    />
-                  ) : (
-                    <ArrowDownRight
-                      size={12}
-                      strokeWidth={2}
-                    />
-                  )}
+                {isLoading ? (
+                  <>
+                    <span className="h-6 w-14 animate-pulse rounded-full bg-[#F8F5F0]" />
 
-                  {stat.change}
-                </span>
+                    <span className="h-3 w-20 animate-pulse rounded bg-[#F8F5F0]" />
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                        isPositive
+                          ? "bg-[#F1F7F2] text-[#4F7A58]"
+                          : "bg-[#FBF3ED] text-[#A66A32]"
+                      }`}
+                    >
+                      {isPositive ? (
+                        <ArrowUpRight
+                          size={12}
+                          strokeWidth={2}
+                        />
+                      ) : (
+                        <ArrowDownRight
+                          size={12}
+                          strokeWidth={2}
+                        />
+                      )}
 
-                <span className="text-[10px] text-[#A0958C]">
-                  {stat.changeLabel}
-                </span>
+                      {stat.change}
+                    </span>
+
+                    <span className="text-[10px] text-[#A0958C]">
+                      {stat.changeLabel}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           );

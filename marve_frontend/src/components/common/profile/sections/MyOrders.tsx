@@ -12,6 +12,7 @@ import {
   X,
   RefreshCw,
   Truck,
+  Star,
 } from "lucide-react";
 
 import useOrder from "@/src/hooks/user/useOrder";
@@ -25,7 +26,14 @@ import ReturnRequestModal from "@/src/components/common/return/ReturnRequestModa
 import useReturn from "@/src/hooks/user/useReturn";
 import type { ReturnRequestFormData } from "@/src/components/common/return/ReturnRequestModal";
 import ReturnRequestDetails from "@/src/components/common/return/ReturnRequestDetails";
+import ReviewForm from "@/src/components/common/reviews/ReviewForm";
+import useReview from "@/src/hooks/user/useReview";
 
+import ReviewDetails from "@/src/components/common/reviews/ReviewDetails";
+
+import type {
+  UserReviewWithRelations,
+} from "@/src/types/user/review.types";
 import type {
   ReturnRequestDetails as ReturnRequestDetailsType,
 } from "@/src/types/user/return.types";
@@ -166,6 +174,17 @@ function getLatestReturnRequest(
     )[0] ?? null;
 }
 
+function getReviewByOrderItemId(
+  orderItemId: number,
+  reviews: UserReviewWithRelations[],
+) {
+  return (
+    reviews.find(
+      (review) => review.order_item_id === orderItemId,
+    ) ?? null
+  );
+}
+
 function getReturnStatusLabel(status: string) {
   const labels: Record<string, string> = {
     REQUESTED: "Return Requested",
@@ -231,16 +250,34 @@ const {
   isFetchingRequest,
 } = useReturn();
 
+const {
+  userReviews,
+  fetchUserReviews,
+  isFetchingUserReviews,
+} = useReview();
+
 const [selectedReturnOrder, setSelectedReturnOrder] =
   useState<OrderDetails | null>(null);
 
 const [selectedReturnDetails, setSelectedReturnDetails] =
   useState<ReturnRequestDetailsType | null>(null);
+const [selectedReviewItem, setSelectedReviewItem] =
+  useState<OrderDetails["items"][number] | null>(null);
+const [selectedReviewDetails, setSelectedReviewDetails] =
+  useState<UserReviewWithRelations | null>(null);
 
 useEffect(() => {
   void fetchOrders();
   void fetchReturnRequests();
-}, [fetchOrders, fetchReturnRequests]);
+  void fetchUserReviews({
+    page: 1,
+    limit: 100,
+  });
+}, [
+  fetchOrders,
+  fetchReturnRequests,
+  fetchUserReviews,
+]);
 
   const filteredOrders = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -554,6 +591,53 @@ const handleReturnSubmit = async (
     <ArrowUpRight size={16} />
   </button>
 
+
+{order.items.map((item) => {
+  if (order.orderStatus !== "DELIVERED") {
+    return null;
+  }
+
+  const existingReview = getReviewByOrderItemId(
+    item.id,
+    userReviews,
+  );
+
+  return (
+    <div
+      key={item.id}
+      className="flex justify-end"
+    >
+      {isFetchingUserReviews ? (
+        <span className="inline-flex items-center gap-2 rounded-xl border border-[#EAE3DC] px-4 py-2.5 text-sm text-[#8A7D72]">
+          <RefreshCw size={15} className="animate-spin" />
+          Checking Review...
+        </span>
+      ) : existingReview ? (
+        <button
+          type="button"
+          onClick={() =>
+            setSelectedReviewDetails(existingReview)
+          }
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-200 px-4 py-2.5 text-sm font-medium text-green-700 transition hover:bg-green-50"
+        >
+          <Star size={15} className="fill-green-600" />
+          View Review
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setSelectedReviewItem(item)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D9C4B0] px-4 py-2.5 text-sm font-medium text-[#6B3E1E] transition hover:bg-[#F8F5F0]"
+        >
+          <Star size={15} />
+          Write a Review
+        </button>
+      )}
+    </div>
+  );
+})}
+
+
 {latestReturn ? (
   <button
     type="button"
@@ -845,6 +929,31 @@ const handleReturnSubmit = async (
   request={selectedReturnDetails}
   onClose={() => setSelectedReturnDetails(null)}
 />
+
+{/* WRITE REVIEW MODAL */}
+{selectedReviewItem && (
+  <ReviewForm
+    orderItemUuid={selectedReviewItem.uuid}
+    productName={selectedReviewItem.productName}
+    onClose={() => setSelectedReviewItem(null)}
+    onSuccess={() => {
+      setSelectedReviewItem(null);
+
+      void fetchUserReviews({
+        page: 1,
+        limit: 100,
+      });
+    }}
+  />
+)}
+
+{/* VIEW REVIEW MODAL */}
+{selectedReviewDetails && (
+  <ReviewDetails
+    review={selectedReviewDetails}
+    onClose={() => setSelectedReviewDetails(null)}
+  />
+)}
 
     </section>
     

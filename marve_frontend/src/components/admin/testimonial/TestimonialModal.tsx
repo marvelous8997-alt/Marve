@@ -1,13 +1,13 @@
+
 "use client";
 
 import { X } from "lucide-react";
 import { useEffect } from "react";
 
-import TestimonialForm, {
-  TestimonialFormData,
-} from "@/src/components/admin/testimonial/TestimonialForm";
+import TestimonialForm from "@/src/components/admin/testimonial/TestimonialForm";
 
-import type { Testimonial } from "@/src/components/admin/testimonial/TestimonialTable";
+import type { TestimonialFormData } from "@/src/components/admin/testimonial/TestimonialForm";
+import type { Testimonial } from "@/src/types/admin/testimonial.types";
 
 /* ========================= Props ========================= */
 

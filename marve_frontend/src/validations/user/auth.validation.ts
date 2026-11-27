@@ -26,6 +26,11 @@ const identifierSchema = z
     }
   );
 
+export const sendContactLinkOtpSchema = z.object({
+  identifier: identifierSchema,
+  type: z.enum(["EMAIL", "PHONE"]),
+});
+
 export const sendOtpSchema = z.object({
   identifier: identifierSchema,
   offersOptIn: z.boolean().optional().default(false),
@@ -40,5 +45,21 @@ export const verifyOtpSchema = z.object({
     .regex(/^\d{6}$/, "OTP must contain only numbers."),
 });
 
+export const verifyContactLinkOtpSchema = z.object({
+  identifier: identifierSchema,
+  type: z.enum(["EMAIL", "PHONE"]),
+  otp: z
+    .string()
+    .trim()
+    .length(6, "OTP must be exactly 6 digits.")
+    .regex(/^\d{6}$/, "OTP must contain only numbers."),
+});
+
 export type SendOtpFormValues = z.infer<typeof sendOtpSchema>;
 export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;
+
+export type SendContactLinkOtpFormValues =
+  z.infer<typeof sendContactLinkOtpSchema>;
+
+export type VerifyContactLinkOtpFormValues =
+  z.infer<typeof verifyContactLinkOtpSchema>;

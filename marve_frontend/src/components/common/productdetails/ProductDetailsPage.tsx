@@ -18,6 +18,7 @@ import ProductImageGallery from "@/src/components/common/productdetails/ProductI
 import ProductInfo from "@/src/components/common/productdetails/ProductInfo";
 import ProductDescription from "@/src/components/common/productdetails/ProductDescription";
 import RelatedProducts from "@/src/components/common/productdetails/RelatedProducts";
+import ProductReviewsSection from "@/src/components/common/productdetails/ProductReviewsSection";
 import useFavourite from "@/src/hooks/user/useFavourite";
 import useAuth from "@/src/hooks/user/useAuth";
 /* ========================= Types ========================= */
@@ -338,6 +339,11 @@ stock={Number(currentProduct.stock ?? 0)}
 
         <ProductDescription description={description} />
 
+{/* Product Ratings & Reviews */}
+
+<ProductReviewsSection
+  productUuid={currentProduct.uuid}
+/>
         {/* Continue Shopping */}
 
         <div className="mt-12 flex justify-center sm:mt-16">

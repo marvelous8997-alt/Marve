@@ -18,6 +18,21 @@ export interface VerifyOtpRequest {
   otp: string;
 }
 
+export interface SendContactLinkOtpRequest {
+  identifier: string;
+  type: AuthIdentifierType;
+}
+
+export interface VerifyContactLinkOtpRequest {
+  identifier: string;
+  type: AuthIdentifierType;
+  otp: string;
+}
+
+export interface ContactLinkResponseData {
+  user: AuthUser;
+}
+
 export interface AuthUser {
   id: number | string;
   firstName: string | null;
@@ -52,3 +67,8 @@ export interface ApiResponse<T> {
 
 export type SendOtpApiResponse = ApiResponse<SendOtpResponseData>;
 export type VerifyOtpApiResponse = ApiResponse<VerifyOtpResponseData>;
+export type SendContactLinkOtpApiResponse =
+  ApiResponse<SendOtpResponseData>;
+
+export type VerifyContactLinkOtpApiResponse =
+  ApiResponse<ContactLinkResponseData>;

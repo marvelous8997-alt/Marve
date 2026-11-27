@@ -22,6 +22,9 @@ const userProfileRoutes = require('./api/user/v1/profile.routes');
 const userAddressRoutes = require('./api/user/v1/address.routes');
 const userShipmentRoutes = require('./api/user/v1/shipment.routes');
 const userReturnRoutes = require('./api/user/v1/returnRequest.routes');
+const userTestimonialRoutes = require("./api/user/v1/testimonial.routes");
+const userReviewRoutes = require('./api/user/v1/review.routes');
+const userReelRoutes = require('./api/user/v1/reel.routes');
 
 const adminRoutes = require('./api/admin/v1/auth.route');
 const adminCategoryRoutes = require('./api/admin/v1/category.route');
@@ -44,6 +47,11 @@ const adminPaymentRoutes = require('./api/admin/v1/payment.routes');
 const adminFavouriteRoutes = require('./api/admin/v1/favourite.routes');
 const adminShipmentRoutes = require('./api/admin/v1/shipment.routes');
 const adminReturnRequestRoutes = require('./api/admin/v1/returnRequest.routes');
+const admintestimonialRoutes = require('./api/admin/v1/testimonial.routes');
+const adminReviewRoutes = require('./api/admin/v1/review.routes');
+const adminReelRoutes = require('./api/admin/v1/reel.routes');
+const adminDashboardRoutes = require('./api/admin/v1/dashboard.routes');
+const adminAnalyticsRoutes = require('./api/admin/v1/analytics.routes');
 
 
 const courierWebhookRoutes = require("./api/webhook/courier.routes");
@@ -70,6 +78,9 @@ router.use("/user/profile", userProfileRoutes);
 router.use("/user/addresses", userAddressRoutes);
 router.use("/user/shipments", userShipmentRoutes);
 router.use("/user/return-requests", userReturnRoutes);
+router.use("/user/testimonials", userTestimonialRoutes);
+router.use("/user/reviews", userReviewRoutes);
+router.use("/user/reels", userReelRoutes);
 
 router.use("/admin/auth", adminRoutes);
 router.use("/admin/categories", adminCategoryRoutes);
@@ -92,6 +103,11 @@ router.use("/admin/payments", adminPaymentRoutes);
 router.use("/admin/favourites", adminFavouriteRoutes);
 router.use("/admin/shipments", adminShipmentRoutes);
 router.use("/admin/return-requests", adminReturnRequestRoutes);
+router.use("/admin/testimonials", admintestimonialRoutes);
+router.use("/admin/reviews", adminReviewRoutes);
+router.use("/admin/reels", adminReelRoutes);
+router.use("/admin/dashboard", adminDashboardRoutes);
+router.use("/admin/analytics", adminAnalyticsRoutes);
 
 router.use("/webhook", courierWebhookRoutes);
 router.use("/webhook", returnWebHookRoutes);

@@ -79,6 +79,22 @@ Product.hasMany(models.Favourite, {
   onUpdate: "CASCADE",
 });
 
+
+      // Product can have multiple customer reviews.
+      Product.hasMany(models.Review, {
+        foreignKey: "product_id",
+        as: "reviews",
+        onDelete: "RESTRICT",
+        onUpdate: "CASCADE",
+      });
+
+      // Product can have multiple Reels
+Product.hasMany(models.Reel, {
+  foreignKey: "product_id",
+  as: "reels",
+  onDelete: "RESTRICT",
+  onUpdate: "CASCADE",
+});
     }
   }
 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -11,89 +12,243 @@ import {
   XCircle,
 } from "lucide-react";
 
-/* ========================= Types ========================= */
+import type {
+  AnalyticsOrdersOverview as AnalyticsOrdersOverviewType,
+  AnalyticsOrderStatusItem,
+} from "@/src/types/admin/analytics.types";
 
-interface OrderStatus {
+/* =========================================================
+   TYPES
+========================================================= */
+
+interface AnalyticsOrdersOverviewProps {
+  ordersOverview: AnalyticsOrdersOverviewType | null;
+  isLoading?: boolean;
+}
+
+interface StatusConfig {
+  label: string;
+  description: string;
+  icon: typeof Clock3;
+}
+
+interface NormalizedStatus {
   label: string;
   count: number;
   percentage: number;
-  icon: typeof Clock3;
   description: string;
+  icon: typeof Clock3;
 }
 
-/* ========================= Data ========================= */
+/* =========================================================
+   CONSTANTS
+========================================================= */
 
-const ORDER_STATUSES: OrderStatus[] = [
-  {
+const STATUS_CONFIG: Record<string, StatusConfig> = {
+  DELIVERED: {
     label: "Delivered",
-    count: 2846,
-    percentage: 66.4,
-    icon: CheckCircle2,
     description: "Successfully completed",
+    icon: CheckCircle2,
   },
-  {
+
+  SHIPPED: {
     label: "Shipped",
-    count: 684,
-    percentage: 16.0,
-    icon: Truck,
     description: "Currently in transit",
+    icon: Truck,
   },
-  {
+
+  OUT_FOR_DELIVERY: {
+    label: "Out for Delivery",
+    description: "On the way to customer",
+    icon: Truck,
+  },
+
+  PROCESSING: {
     label: "Processing",
-    count: 428,
-    percentage: 10.0,
-    icon: PackageCheck,
     description: "Being prepared",
+    icon: PackageCheck,
   },
-  {
+
+  CONFIRMED: {
+    label: "Confirmed",
+    description: "Order confirmed",
+    icon: CheckCircle2,
+  },
+
+  PENDING: {
     label: "Pending",
-    count: 196,
-    percentage: 4.6,
-    icon: Clock3,
     description: "Awaiting confirmation",
+    icon: Clock3,
   },
-  {
+
+  PENDING_PAYMENT: {
+    label: "Pending Payment",
+    description: "Awaiting payment",
+    icon: Clock3,
+  },
+
+  CANCELLED: {
     label: "Cancelled",
-    count: 132,
-    percentage: 3.0,
-    icon: XCircle,
     description: "Cancelled orders",
+    icon: XCircle,
   },
-];
 
-/* ========================= Helpers ========================= */
+  RETURN_REQUESTED: {
+    label: "Return Requested",
+    description: "Return requested by customer",
+    icon: PackageCheck,
+  },
 
-function formatNumber(value: number) {
+  RETURNED: {
+    label: "Returned",
+    description: "Returned orders",
+    icon: PackageCheck,
+  },
+};
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+type MetricRecord = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is MetricRecord =>
+  typeof value === "object" && value !== null;
+
+function getNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  if (isRecord(value)) {
+    return getNumber(
+      value.value ??
+      value.count ??
+      value.percentage ??
+      value.rate ??
+      value.total
+    );
+  }
+
+  return null;
+}
+
+function formatNumber(value: number): string {
   return value.toLocaleString("en-IN");
 }
 
-/* ========================= Component ========================= */
+function formatPercentage(value: number): string {
+  return `${value.toFixed(1)}%`;
+}
 
-export default function AnalyticsOrdersOverview() {
-  const totalOrders = ORDER_STATUSES.reduce(
-    (sum, status) => sum + status.count,
-    0,
+function normalizeStatusKey(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) {
+    return "UNKNOWN";
+  }
+
+  return value
+    .trim()
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .replace(/[\s-]+/g, "_")
+    .toUpperCase();
+}
+
+function getStatusConfig(key: string): StatusConfig {
+  return (
+    STATUS_CONFIG[key] ?? {
+      label: key
+        .toLowerCase()
+        .split("_")
+        .map((word) =>
+          word.charAt(0).toUpperCase() + word.slice(1)
+        )
+        .join(" "),
+      description: "Order status",
+      icon: ShoppingBag,
+    }
   );
+}
 
-  const completedOrders =
-    ORDER_STATUSES.find(
-      (status) => status.label === "Delivered",
-    )?.count ?? 0;
+function getRateChange(value: unknown): number | null {
+  if (!isRecord(value)) return null;
 
-  const cancelledOrders =
-    ORDER_STATUSES.find(
-      (status) => status.label === "Cancelled",
-    )?.count ?? 0;
+  return getNumber(
+    value.change ??
+    value.changePercentage ??
+    value.growth
+  );
+}
 
-  const completionRate =
-    totalOrders > 0
-      ? ((completedOrders / totalOrders) * 100).toFixed(1)
-      : "0";
+/* =========================================================
+   COMPONENT
+========================================================= */
 
-  const cancellationRate =
-    totalOrders > 0
-      ? ((cancelledOrders / totalOrders) * 100).toFixed(1)
-      : "0";
+export default function AnalyticsOrdersOverview({
+  ordersOverview,
+  isLoading = false,
+}: AnalyticsOrdersOverviewProps) {
+const rawStatuses = ordersOverview?.statuses ?? [];
+
+const calculatedTotal = rawStatuses.reduce(
+  (sum, status) => sum + (getNumber(status.count) ?? 0),
+  0,
+);
+
+const totalOrders =
+  ordersOverview?.totalOrders ?? calculatedTotal;
+
+const statuses: NormalizedStatus[] = rawStatuses.map(
+  (status) => {
+    // Supports both backend `key` and frontend `status`.
+    const rawKey = (status as AnalyticsOrderStatusItem & {
+      key?: string;
+    }).status ??
+      (status as AnalyticsOrderStatusItem & {
+        key?: string;
+      }).key;
+
+    const key = normalizeStatusKey(rawKey);
+    const config = getStatusConfig(key);
+
+    return {
+      label: status.label || config.label,
+      description: config.description,
+      icon: config.icon,
+      count: getNumber(status.count) ?? 0,
+      percentage: getNumber(status.percentage) ?? 0,
+    };
+  },
+);
+
+const deliveredOrders =
+  ordersOverview?.deliveredOrders ?? 0;
+
+const cancelledOrders =
+  ordersOverview?.cancelledOrders ?? 0;
+
+const completionRate =
+  ordersOverview?.deliveryRate ??
+  (totalOrders > 0
+    ? (deliveredOrders / totalOrders) * 100
+    : 0);
+
+const cancellationRate =
+  ordersOverview?.cancellationRate ??
+  (totalOrders > 0
+    ? (cancelledOrders / totalOrders) * 100
+    : 0);
+
+const completionChange =
+  ordersOverview?.deliveryRateChange ?? null;
+
+const cancellationChange =
+  ordersOverview?.cancellationRateChange ?? null;
 
   return (
     <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white shadow-[0_4px_18px_rgba(41,35,31,0.035)]">
@@ -120,8 +275,7 @@ export default function AnalyticsOrdersOverview() {
             </h2>
 
             <p className="mt-1 text-xs leading-5 text-[#8A7D72]">
-              Understand how orders move through your
-              store.
+              Understand how orders move through your store.
             </p>
           </div>
 
@@ -132,9 +286,13 @@ export default function AnalyticsOrdersOverview() {
               Total Orders
             </p>
 
-            <p className="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#29231F]">
-              {formatNumber(totalOrders)}
-            </p>
+            {isLoading ? (
+              <div className="mt-2 h-6 w-20 animate-pulse rounded bg-white" />
+            ) : (
+              <p className="mt-0.5 text-lg font-semibold tracking-[-0.02em] text-[#29231F]">
+                {formatNumber(totalOrders)}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -145,63 +303,89 @@ export default function AnalyticsOrdersOverview() {
         {/* Status List */}
 
         <div className="space-y-4">
-          {ORDER_STATUSES.map((status) => {
-            const Icon = status.icon;
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-3"
+              >
+                <div className="h-9 w-9 animate-pulse rounded-xl bg-[#F8F5F0]" />
 
-            return (
-              <div key={status.label} className="group">
-                {/* Top Row */}
+                <div className="min-w-0 flex-1">
+                  <div className="h-3 w-24 animate-pulse rounded bg-[#F8F5F0]" />
 
-                <div className="flex items-center gap-3">
-                  {/* Icon */}
+                  <div className="mt-2 h-2 w-full animate-pulse rounded bg-[#F8F5F0]" />
+                </div>
+              </div>
+            ))
+          ) : statuses.length === 0 ? (
+            <div className="rounded-xl bg-[#F8F5F0]/60 px-4 py-8 text-center">
+              <p className="text-xs text-[#8A7D72]">
+                No order status data available for this period.
+              </p>
+            </div>
+          ) : (
+            statuses.map((status) => {
+              const Icon = status.icon;
 
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F8F5F0] text-[#6B3E1E] transition-colors duration-200 group-hover:bg-[#6B3E1E] group-hover:text-white">
-                    <Icon
-                      size={16}
-                      strokeWidth={1.7}
-                    />
-                  </div>
+              return (
+                <div key={status.label} className="group">
+                  {/* Top Row */}
 
-                  {/* Label */}
+                  <div className="flex items-center gap-3">
+                    {/* Icon */}
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#39312B]">
-                          {status.label}
-                        </p>
-
-                        <p className="mt-0.5 truncate text-[9px] text-[#A0958C]">
-                          {status.description}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        <p className="text-xs font-semibold text-[#29231F]">
-                          {formatNumber(status.count)}
-                        </p>
-
-                        <p className="mt-0.5 text-[9px] text-[#A0958C]">
-                          {status.percentage}%
-                        </p>
-                      </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F8F5F0] text-[#6B3E1E] transition-colors duration-200 group-hover:bg-[#6B3E1E] group-hover:text-white">
+                      <Icon
+                        size={16}
+                        strokeWidth={1.7}
+                      />
                     </div>
 
-                    {/* Progress */}
+                    {/* Label */}
 
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F8F5F0]">
-                      <div
-                        className="h-full rounded-full bg-[#6B3E1E] transition-all duration-500"
-                        style={{
-                          width: `${status.percentage}%`,
-                        }}
-                      />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#39312B]">
+                            {status.label}
+                          </p>
+
+                          <p className="mt-0.5 truncate text-[9px] text-[#A0958C]">
+                            {status.description}
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 text-right">
+                          <p className="text-xs font-semibold text-[#29231F]">
+                            {formatNumber(status.count)}
+                          </p>
+
+                          <p className="mt-0.5 text-[9px] text-[#A0958C]">
+                            {formatPercentage(status.percentage)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Progress */}
+
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F8F5F0]">
+                        <div
+                          className="h-full rounded-full bg-[#6B3E1E] transition-all duration-500"
+                          style={{
+                            width: `${Math.min(
+                              Math.max(status.percentage, 0),
+                              100
+                            )}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {/* ========================= Bottom Stats ========================= */}
@@ -216,9 +400,13 @@ export default function AnalyticsOrdersOverview() {
                   Completion Rate
                 </p>
 
-                <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F]">
-                  {completionRate}%
-                </p>
+                {isLoading ? (
+                  <div className="mt-2 h-7 w-20 animate-pulse rounded bg-white" />
+                ) : (
+                  <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F]">
+                    {formatPercentage(completionRate)}
+                  </p>
+                )}
               </div>
 
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
@@ -230,13 +418,28 @@ export default function AnalyticsOrdersOverview() {
             </div>
 
             <div className="mt-3 flex items-center gap-1.5">
-              <span className="text-[10px] font-semibold text-[#6B3E1E]">
-                +6.8%
-              </span>
+              {completionChange !== null && !isLoading ? (
+                <>
+                  <span
+                    className={`text-[10px] font-semibold ${
+                      completionChange >= 0
+                        ? "text-[#6B3E1E]"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {completionChange >= 0 ? "+" : "-"}
+                    {Math.abs(completionChange).toFixed(1)}%
+                  </span>
 
-              <span className="text-[10px] text-[#A0958C]">
-                vs previous period
-              </span>
+                  <span className="text-[10px] text-[#A0958C]">
+                    vs previous period
+                  </span>
+                </>
+              ) : (
+                <span className="text-[10px] text-[#A0958C]">
+                  No comparison available
+                </span>
+              )}
             </div>
           </div>
 
@@ -249,9 +452,13 @@ export default function AnalyticsOrdersOverview() {
                   Cancellation Rate
                 </p>
 
-                <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F]">
-                  {cancellationRate}%
-                </p>
+                {isLoading ? (
+                  <div className="mt-2 h-7 w-20 animate-pulse rounded bg-white" />
+                ) : (
+                  <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F]">
+                    {formatPercentage(cancellationRate)}
+                  </p>
+                )}
               </div>
 
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
@@ -263,13 +470,28 @@ export default function AnalyticsOrdersOverview() {
             </div>
 
             <div className="mt-3 flex items-center gap-1.5">
-              <span className="text-[10px] font-semibold text-[#6B3E1E]">
-                -1.2%
-              </span>
+              {cancellationChange !== null && !isLoading ? (
+                <>
+                  <span
+                    className={`text-[10px] font-semibold ${
+                      cancellationChange <= 0
+                        ? "text-[#6B3E1E]"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {cancellationChange >= 0 ? "+" : "-"}
+                    {Math.abs(cancellationChange).toFixed(1)}%
+                  </span>
 
-              <span className="text-[10px] text-[#A0958C]">
-                vs previous period
-              </span>
+                  <span className="text-[10px] text-[#A0958C]">
+                    vs previous period
+                  </span>
+                </>
+              ) : (
+                <span className="text-[10px] text-[#A0958C]">
+                  No comparison available
+                </span>
+              )}
             </div>
           </div>
         </div>

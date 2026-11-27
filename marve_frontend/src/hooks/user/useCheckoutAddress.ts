@@ -200,12 +200,10 @@ const createCheckoutAddress = useCallback(
     setError(null);
 
     try {
-      const validationResult =
-        createCheckoutAddressSchema.safeParse({
-          ...payload,
-          email: payload.email ?? "",
-          landmark: payload.landmark ?? "",
-        });
+const validationResult = createCheckoutAddressSchema.safeParse({
+  ...payload,
+  landmark: payload.landmark ?? "",
+});
 
       if (!validationResult.success) {
         const message = getCheckoutAddressValidationMessage(
@@ -218,11 +216,10 @@ const createCheckoutAddress = useCallback(
         return null;
       }
 
-      const validatedPayload = {
-        ...validationResult.data,
-        email: validationResult.data.email?.trim() || null,
-        landmark: validationResult.data.landmark?.trim() || null,
-      };
+const validatedPayload: CreateCheckoutAddressRequest = {
+  ...validationResult.data,
+  landmark: validationResult.data.landmark?.trim() || null,
+};
 
       const response =
         await createCheckoutAddressService(validatedPayload);
@@ -288,12 +285,10 @@ const updateCheckoutAddress = useCallback(
     setError(null);
 
     try {
-      const validationResult =
-        updateCheckoutAddressSchema.safeParse({
-          ...payload,
-          email: payload.email ?? "",
-          landmark: payload.landmark ?? "",
-        });
+const validationResult = updateCheckoutAddressSchema.safeParse({
+  ...payload,
+  landmark: payload.landmark ?? "",
+});
 
       if (!validationResult.success) {
         const message = getCheckoutAddressValidationMessage(
@@ -306,16 +301,15 @@ const updateCheckoutAddress = useCallback(
         return null;
       }
 
-      const validatedPayload = {
-        ...validationResult.data,
-        email: validationResult.data.email?.trim() || null,
-        landmark: validationResult.data.landmark?.trim() || null,
-      };
+const validatedPayload: UpdateCheckoutAddressRequest = {
+  ...validationResult.data,
+  landmark: validationResult.data.landmark?.trim() || null,
+};
 
-      const response = await updateCheckoutAddressService(
-        id,
-        validatedPayload
-      );
+const response = await updateCheckoutAddressService(
+  id,
+  validatedPayload
+);
 
       if (!response.success || !response.data) {
         throw new Error(

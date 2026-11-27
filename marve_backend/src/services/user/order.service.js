@@ -1,6 +1,9 @@
 "use strict";
 
-const { userOrderRepository } = require("../../repositories");
+const {
+  userOrderRepository,
+  userAuthRepository,
+} = require("../../repositories");
 const { sequelize } = require("../../database/models");
 const ApiError = require("../../utils/ApiError");
 const logger = require("../../utils/winston.util");
@@ -21,6 +24,37 @@ const validateUserId = (userId) => {
   }
 
   return Number(userId);
+};
+
+// =====================================================
+// GET VERIFIED CONTACT DETAILS OF AUTHENTICATED USER
+// =====================================================
+
+const getVerifiedUserContacts = async (userId) => {
+  const user = await userAuthRepository.findUserById(userId);
+
+  if (!user) {
+    throw new ApiError(404, "User account not found.");
+  }
+
+  if (!user.phone || !user.isPhoneVerified) {
+    throw new ApiError(
+      403,
+      "Please verify your phone number before placing an order."
+    );
+  }
+
+  if (!user.email || !user.isEmailVerified) {
+    throw new ApiError(
+      403,
+      "Please verify your email address before placing an order."
+    );
+  }
+
+  return {
+    phone: user.phone,
+    email: user.email,
+  };
 };
 
 // =====================================================
@@ -403,10 +437,10 @@ const validateBogoCoupon = async ({
 // BUILD DELIVERY ADDRESS SNAPSHOT
 // =====================================================
 
-const buildDeliveryAddressSnapshot = (address) => ({
+const buildDeliveryAddressSnapshot = (address, verifiedContacts) => ({
   deliveryFullName: address.fullName,
-  deliveryPhone: address.phone,
-  deliveryEmail: address.email || null,
+  deliveryPhone: verifiedContacts.phone,
+  deliveryEmail: verifiedContacts.email,
   deliveryPincode: address.pincode,
   deliveryHouseNumber: address.houseNumber,
   deliveryAddress: address.address,
@@ -498,25 +532,10 @@ if (selectedGiftProductIds.length > 1) {
         );
       }
 
-      /*
-       * IMPORTANT:
-       * Product and variation field names differ between projects.
-       * Before enabling order creation, implement and verify the
-       * following repository function against your real models:
-       *
-       * getOrderableProduct(productId, productVariationId, {
-       *   transaction,
-       *   lock: transaction.LOCK.UPDATE
-       * })
-       *
-       * It must return the active product, selected variation,
-       * authoritative price, available stock, SKU, image, and
-       * variation attributes. It must also verify the variation
-       * belongs to the requested product.
-       *
-       * This service intentionally fails closed until that
-       * repository function exists. Do not use price from the client.
-       */
+      // Fetch verified phone and email from the authenticated user's profile.
+const verifiedContacts = await getVerifiedUserContacts(
+  authenticatedUserId
+);
 
       if (typeof userOrderRepository.getOrderableProduct !== "function") {
         throw new ApiError(
@@ -863,7 +882,7 @@ const totalAmountPaise =
           orderNumber: generateOrderNumber(),
           userId: authenticatedUserId,
           checkoutAddressId,
-          ...buildDeliveryAddressSnapshot(address),
+          ...buildDeliveryAddressSnapshot(address, verifiedContacts),
           currency: "INR",
           subtotal: fromPaise(subtotalPaise),
           productDiscount: fromPaise(productDiscountPaise),

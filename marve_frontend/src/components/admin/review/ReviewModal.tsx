@@ -5,15 +5,13 @@ import { useEffect } from "react";
 
 import ReviewDetails from "@/src/components/admin/review/ReviewDetails";
 
-import type { ProductReview } from "@/src/components/admin/review/ReviewTable";
+import type { AdminReview } from "@/src/types/admin/review.types";
 
 /* ========================= Props ========================= */
 
 interface ReviewModalProps {
   isOpen: boolean;
-
-  review?: ProductReview | null;
-
+  review?: AdminReview | null;
   onClose: () => void;
 }
 

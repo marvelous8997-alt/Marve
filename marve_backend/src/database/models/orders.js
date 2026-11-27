@@ -44,6 +44,16 @@ Order.hasMany(models.ReturnRequest, {
   foreignKey: "orderId",
   as: "returnRequests",
 });
+
+
+      // Order can have multiple product reviews.
+      Order.hasMany(models.Review, {
+        foreignKey: "order_id",
+        as: "reviews",
+        onDelete: "RESTRICT",
+        onUpdate: "CASCADE",
+      });
+
     }
   }
 
@@ -120,29 +130,29 @@ Order.hasMany(models.ReturnRequest, {
         },
       },
 
-      deliveryEmail: {
-        type: DataTypes.STRING(191),
-        allowNull: true,
-        validate: {
-          isEmail(value) {
-            if (
-              value &&
-              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-            ) {
-              throw new Error("Please provide a valid delivery email.");
-            }
-          },
-          len: [5, 191],
-        },
-        set(value) {
-          this.setDataValue(
-            "deliveryEmail",
-            typeof value === "string" && value.trim()
-              ? value.trim().toLowerCase()
-              : null
-          );
-        },
-      },
+deliveryEmail: {
+  type: DataTypes.STRING(191),
+  allowNull: false,
+  validate: {
+    isEmail(value) {
+      if (
+        typeof value !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+      ) {
+        throw new Error("Please provide a valid delivery email.");
+      }
+    },
+    len: [5, 191],
+  },
+  set(value) {
+    this.setDataValue(
+      "deliveryEmail",
+      typeof value === "string" && value.trim()
+        ? value.trim().toLowerCase()
+        : null
+    );
+  },
+},
 
       deliveryPincode: {
         type: DataTypes.STRING(10),

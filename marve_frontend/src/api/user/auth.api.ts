@@ -4,6 +4,10 @@ import type {
   SendOtpApiResponse,
   VerifyOtpRequest,
   VerifyOtpApiResponse,
+  SendContactLinkOtpRequest,
+  VerifyContactLinkOtpRequest,
+  SendContactLinkOtpApiResponse,
+  VerifyContactLinkOtpApiResponse,
 } from "@/src/types/user/auth.types";
 
 export const API = {
@@ -11,6 +15,8 @@ export const API = {
   AUTH: {
     SEND_OTP: "/user/auth/send-otp",
     VERIFY_OTP: "/user/auth/verify-otp",
+    SEND_CONTACT_LINK_OTP: "/user/auth/link-contact/send-otp",
+    VERIFY_CONTACT_LINK_OTP: "/user/auth/link-contact/verify-otp",
   },
 };
 
@@ -33,5 +39,29 @@ export const verifyOtpApi = async (
     API.AUTH.VERIFY_OTP,
     payload
   );
+  return response.data;
+};
+
+export const sendContactLinkOtpApi = async (
+  payload: SendContactLinkOtpRequest
+): Promise<SendContactLinkOtpApiResponse> => {
+  const response =
+    await axiosInstance.post<SendContactLinkOtpApiResponse>(
+      API.AUTH.SEND_CONTACT_LINK_OTP,
+      payload
+    );
+
+  return response.data;
+};
+
+export const verifyContactLinkOtpApi = async (
+  payload: VerifyContactLinkOtpRequest
+): Promise<VerifyContactLinkOtpApiResponse> => {
+  const response =
+    await axiosInstance.post<VerifyContactLinkOtpApiResponse>(
+      API.AUTH.VERIFY_CONTACT_LINK_OTP,
+      payload
+    );
+
   return response.data;
 };

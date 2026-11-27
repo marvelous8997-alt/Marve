@@ -22,20 +22,6 @@ const checkoutAddressFields = {
     .min(2, "Full name must be at least 2 characters long.")
     .max(150, "Full name cannot exceed 150 characters."),
 
-phone: z
-  .string()
-  .trim()
-  .regex(/^[0-9]{10}$/, "Please enter a valid 10-digit phone number."),
-
-  email: z
-    .string()
-    .trim()
-    .email("Please enter a valid email address.")
-    .max(191, "Email address cannot exceed 191 characters.")
-    .transform((value) => value.toLowerCase())
-    .optional()
-    .or(z.literal("")),
-
   pincode: z
     .string()
     .trim()
@@ -101,9 +87,11 @@ phone: z
    Create Checkout Address
 ========================= */
 
-export const createCheckoutAddressSchema = z.object({
-  ...checkoutAddressFields,
-});
+export const createCheckoutAddressSchema = z
+  .object({
+    ...checkoutAddressFields,
+  })
+  .strict();
 
 /* =========================
    Update Checkout Address
@@ -112,8 +100,6 @@ export const createCheckoutAddressSchema = z.object({
 export const updateCheckoutAddressSchema = z
   .object({
     fullName: checkoutAddressFields.fullName.optional(),
-    phone: checkoutAddressFields.phone.optional(),
-    email: checkoutAddressFields.email,
 
     pincode: checkoutAddressFields.pincode.optional(),
     houseNumber: checkoutAddressFields.houseNumber.optional(),
@@ -133,7 +119,8 @@ export const updateCheckoutAddressSchema = z
   .refine(
     (data) => Object.keys(data).length > 0,
     "Please provide at least one field to update."
-  );
+  )
+  .strict();
 
 /* =========================
    Checkout Address ID

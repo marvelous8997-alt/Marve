@@ -63,7 +63,7 @@ export interface GetOrdersQuery {
 
 export interface OrderItemDetails {
   id: number;
-  uuid?: string;
+  uuid: string;
 
   productId: number;
   productVariationId?: number | null;

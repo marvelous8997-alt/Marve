@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ClipboardList,
   CreditCard,
+  Film,
   FolderTree,
   Heart,
   Images,
@@ -138,6 +139,12 @@ const MORE_NAV_ITEMS: AdminNavItem[] = [
     href: "/admin/offers",
     icon: Tag,
   },
+
+  {
+  label: "Reels",
+  href: "/admin/reels",
+  icon: Film,
+},
 
   {
     label: "Banners",

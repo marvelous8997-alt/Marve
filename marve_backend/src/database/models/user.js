@@ -32,6 +32,16 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "userId",
         as: "returnRequests",
       });
+
+
+      // User can submit multiple product reviews.
+      User.hasMany(models.Review, {
+        foreignKey: "user_id",
+        as: "reviews",
+        onDelete: "CASCADE",
+        onUpdate: "CASCADE",
+      });
+
     }
   }
 

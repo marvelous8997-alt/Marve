@@ -11,6 +11,7 @@ import type {
 } from "@/src/types/user/checkout-address.types";
 
 import CheckoutPayment from "@/src/components/common/checkout/CheckoutPayment";
+import useAuth from "@/src/hooks/user/useAuth";
 
 import {
   ArrowLeft,
@@ -54,9 +55,7 @@ const emptyForm = {
   landmark: "",
   city: "",
   state: "",
-  phone: "",
   fullName: "",
-  email: "",
 };
 
 export default function CheckoutAddress({
@@ -71,7 +70,9 @@ export default function CheckoutAddress({
   const [selectedLocation, setSelectedLocation] = useState(false);
 
   const [form, setForm] = useState(emptyForm);
-
+const [contactIdentifier, setContactIdentifier] = useState("");
+const [contactOtp, setContactOtp] = useState("");
+const [isOtpSent, setIsOtpSent] = useState(false);
   const {
     addresses,
     isLoading,
@@ -98,6 +99,26 @@ export default function CheckoutAddress({
     useState<number | null>(null);
 
   const [showAddressForm, setShowAddressForm] = useState(false);
+
+  const {
+  user,
+  sendContactLinkOtp,
+  verifyContactLinkOtp,
+  isSendingContactLinkOtp,
+  isVerifyingContactLinkOtp,
+} = useAuth();
+
+/* ========================= Contact Verification ========================= */
+
+const isEmailVerified = Boolean(user?.isEmailVerified);
+const isPhoneVerified = Boolean(user?.isPhoneVerified);
+
+const isContactVerified = isEmailVerified && isPhoneVerified;
+
+const contactLinkType = isEmailVerified ? "PHONE" : "EMAIL";
+
+const contactLabel =
+  contactLinkType === "EMAIL" ? "Email Address" : "Phone Number";
 
   /* ========================= Fetch Addresses ========================= */
 
@@ -156,18 +177,16 @@ export default function CheckoutAddress({
   const handleEditAddress = (address: CheckoutAddress) => {
     setEditingAddressId(address.id);
 
-    setForm({
-      pincode: address.pincode || "",
-      houseNumber: address.houseNumber || "",
-      address: address.address || "",
-      locality: address.locality || "",
-      landmark: address.landmark || "",
-      city: address.city || "",
-      state: address.state || "",
-      phone: address.phone || "",
-      fullName: address.fullName || "",
-      email: address.email || "",
-    });
+setForm({
+  pincode: address.pincode || "",
+  houseNumber: address.houseNumber || "",
+  address: address.address || "",
+  locality: address.locality || "",
+  landmark: address.landmark || "",
+  city: address.city || "",
+  state: address.state || "",
+  fullName: address.fullName || "",
+});
 
     setAddressType(address.addressType);
     setIsDefault(address.isDefault);
@@ -184,6 +203,50 @@ export default function CheckoutAddress({
     setSavedCheckoutAddress(address);
   };
 
+  const handleSendContactOtp = async () => {
+const identifier =
+  contactLinkType === "EMAIL"
+    ? contactIdentifier.trim().toLowerCase()
+    : contactIdentifier.replace(/\D/g, "");
+
+  if (!identifier) return;
+
+  try {
+    await sendContactLinkOtp({
+      identifier,
+      type: contactLinkType,
+    });
+
+    setContactIdentifier(identifier);
+    setContactOtp("");
+    setIsOtpSent(true);
+  } catch {
+    setIsOtpSent(false);
+  }
+};
+
+const handleVerifyContactOtp = async () => {
+  if (!contactIdentifier.trim() || !contactOtp.trim()) return;
+
+  try {
+    const updatedUser = await verifyContactLinkOtp({
+      identifier: contactIdentifier.trim(),
+      type: contactLinkType,
+      otp: contactOtp.trim(),
+    });
+
+    if (
+      updatedUser.isEmailVerified &&
+      updatedUser.isPhoneVerified
+    ) {
+      setContactIdentifier("");
+      setContactOtp("");
+      setIsOtpSent(false);
+    }
+  } catch {
+    // Error is already handled by useAuth.
+  }
+};
   /* ========================= Save Address ========================= */
 
   const handleSubmit = async (
@@ -192,20 +255,22 @@ export default function CheckoutAddress({
     event.preventDefault();
     clearError();
 
-    const payload = {
-      fullName: form.fullName.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim() || null,
-      pincode: form.pincode.trim(),
-      houseNumber: form.houseNumber.trim(),
-      address: form.address.trim(),
-      locality: form.locality.trim(),
-      landmark: form.landmark.trim() || null,
-      city: form.city.trim(),
-      state: form.state.trim(),
-      addressType,
-      isDefault,
-    };
+    if (!isContactVerified) {
+  return;
+}
+
+const payload = {
+  fullName: form.fullName.trim(),
+  pincode: form.pincode.trim(),
+  houseNumber: form.houseNumber.trim(),
+  address: form.address.trim(),
+  locality: form.locality.trim(),
+  landmark: form.landmark.trim() || null,
+  city: form.city.trim(),
+  state: form.state.trim(),
+  addressType,
+  isDefault,
+};
 
     let savedAddress: CheckoutAddress | null = null;
 
@@ -234,18 +299,20 @@ export default function CheckoutAddress({
 
   /* ========================= Proceed to Payment ========================= */
 
-  const handleProceedToPayment = () => {
-    const selectedAddress = addresses.find(
-      (address) => address.id === selectedAddressId
-    );
+const handleProceedToPayment = () => {
+  if (!isContactVerified) return;
 
-    const addressToUse = selectedAddress || savedCheckoutAddress;
+  const selectedAddress = addresses.find(
+    (address) => address.id === selectedAddressId
+  );
 
-    if (!addressToUse) return;
+  const addressToUse = selectedAddress || savedCheckoutAddress;
 
-    setSavedCheckoutAddress(addressToUse);
-    setShowPayment(true);
-  };
+  if (!addressToUse) return;
+
+  setSavedCheckoutAddress(addressToUse);
+  setShowPayment(true);
+};
 
   /* ========================= Address Type Label ========================= */
 
@@ -287,7 +354,7 @@ export default function CheckoutAddress({
         payableTotal={payableTotal}
         checkoutAddressId={savedCheckoutAddress.id}
         customerName={savedCheckoutAddress.fullName}
-        customerEmail={savedCheckoutAddress.email ?? ""}
+        customerEmail={savedCheckoutAddress.email}
         customerContact={savedCheckoutAddress.phone}
       />
     );
@@ -847,53 +914,137 @@ export default function CheckoutAddress({
                     />
                   </div>
 
-                  <div>
-                    <label className={labelClassName} htmlFor="phone">
-                      Phone Number *
-                    </label>
-                    <div className="flex h-[48px] items-center overflow-hidden rounded-lg border border-[#E6DED7] transition focus-within:border-[#A66A32] focus-within:ring-2 focus-within:ring-[#A66A32]/10">
-                      <span className="flex h-full shrink-0 items-center gap-1.5 border-r border-[#E6DED7] bg-[#FCFAF7] px-3 text-xs text-[#39312B]">
-                        🇮🇳 +91
-                      </span>
-                      <input
-                        id="phone"
-                        type="tel"
-                        inputMode="numeric"
-                        autoComplete="tel-national"
-                        maxLength={10}
-                        required
-                        value={form.phone}
-                        onChange={(event) =>
-                          updateField(
-                            "phone",
-                            event.target.value.replace(/\D/g, "").slice(0, 10)
-                          )
-                        }
-                        placeholder="10-digit mobile"
-                        className="h-full min-w-0 flex-1 bg-white px-3 text-sm text-[#39312B] outline-none placeholder:text-[#AAA19A]"
-                      />
-                    </div>
-                  </div>
+                 <div className="sm:col-span-2 space-y-3">
+  {isContactVerified ? (
+    <div className="rounded-xl border border-green-200 bg-green-50 p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold text-green-800">
+        <ShieldCheck size={17} />
+        Contact Details Verified
+      </div>
 
-                  <div className="sm:col-span-2">
-                    <label className={labelClassName} htmlFor="email">
-                      Email Address
-                      <span className="ml-1 font-normal text-[#A0958C]">
-                        (Optional)
-                      </span>
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      value={form.email}
-                      onChange={(event) =>
-                        updateField("email", event.target.value)
-                      }
-                      placeholder="you@example.com"
-                      className={inputClassName}
-                    />
-                  </div>
+      <p className="mt-2 text-xs text-green-700">
+        Phone: {user?.phone}
+      </p>
+
+      <p className="mt-1 text-xs text-green-700">
+        Email: {user?.email}
+      </p>
+    </div>
+  ) : !isEmailVerified && !isPhoneVerified ? (
+    <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+      <p className="text-xs text-red-700">
+        Your account does not have a verified phone number or email.
+        Please complete contact verification before continuing.
+      </p>
+    </div>
+  ) : (
+    <div className="space-y-3 rounded-xl border border-[#E6DED7] bg-[#FCFAF7] p-4">
+      <div>
+        <h3 className="text-sm font-semibold text-[#39312B]">
+          Verify {contactLabel}
+        </h3>
+
+        <p className="mt-1 text-xs leading-5 text-[#8A7D72]">
+          Link and verify your {contactLabel.toLowerCase()} with your
+          existing MARVE account.
+        </p>
+      </div>
+
+      <input
+        type={contactLinkType === "EMAIL" ? "email" : "tel"}
+        inputMode={contactLinkType === "PHONE" ? "numeric" : undefined}
+        maxLength={contactLinkType === "PHONE" ? 10 : 191}
+        value={contactIdentifier}
+        disabled={isOtpSent}
+        onChange={(event) => {
+          const value =
+            contactLinkType === "PHONE"
+              ? event.target.value.replace(/\D/g, "").slice(0, 10)
+              : event.target.value;
+
+          setContactIdentifier(value);
+          setContactOtp("");
+          setIsOtpSent(false);
+        }}
+        placeholder={
+          contactLinkType === "EMAIL"
+            ? "Enter your email address"
+            : "Enter your 10-digit mobile number"
+        }
+        className={inputClassName}
+      />
+
+      {!isOtpSent ? (
+        <button
+          type="button"
+          onClick={handleSendContactOtp}
+          disabled={
+            isSendingContactLinkOtp ||
+            !contactIdentifier.trim()
+          }
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#6B3E1E] text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {isSendingContactLinkOtp ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Sending OTP...
+            </>
+          ) : (
+            "Send Verification OTP"
+          )}
+        </button>
+      ) : (
+        <>
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            value={contactOtp}
+            onChange={(event) =>
+              setContactOtp(
+                event.target.value.replace(/\D/g, "").slice(0, 6)
+              )
+            }
+            placeholder="Enter 6-digit OTP"
+            className={inputClassName}
+          />
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleVerifyContactOtp}
+              disabled={
+                isVerifyingContactLinkOtp ||
+                contactOtp.length !== 6
+              }
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#6B3E1E] text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {isVerifyingContactLinkOtp ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                "Verify OTP"
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOtpSent(false);
+                setContactOtp("");
+              }}
+              className="rounded-lg border border-[#E6DED7] px-4 text-xs font-semibold text-[#6B3E1E]"
+            >
+              Change
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )}
+</div>
                 </div>
               </section>
 

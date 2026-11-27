@@ -21,6 +21,9 @@ const userAddressController = require("./user/address.controller");
 const userShipmentController = require('./user/shipment.controller');
 const userReturnRequestController = require('./user/returnRequest.controller');
 const userReturnShipmentController = require('./user/returnShipment.controller');
+const userTestimonialController = require('./user/testimonial.controller');
+const userReviewController = require('./user/review.controller');
+const userReelController = require('./user/reel.controller');
 
 const adminAuthController = require("./admin/auth.controller");
 const adminCategoryController = require("./admin/category.controller");
@@ -43,6 +46,11 @@ const adminPaymentController = require("./admin/payment.controller");
 const adminFavouriteController = require("./admin/favourite.controller");
 const adminShipmentController = require("./admin/shipment.controller");
 const adminReturnRequestController = require("./admin/returnRequest.controller");
+const adminTestimonialController = require("./admin/testimonial.controller");
+const adminReviewController = require("./admin/review.controller");
+const adminReelController = require("./admin/reel.controller");
+const adminDashboardController = require('./admin/dashboard.controller');
+const adminAnalyticsController = require('./admin/analytics.controller');
 
 module.exports = {
   userAuthController,
@@ -67,6 +75,9 @@ module.exports = {
   userShipmentController,
   userReturnRequestController,
   userReturnShipmentController,
+  userTestimonialController,
+  userReviewController,
+  userReelController,
   
   adminAuthController,
   adminCategoryController,
@@ -88,5 +99,10 @@ module.exports = {
   adminPaymentController,
   adminFavouriteController,
   adminShipmentController,
-  adminReturnRequestController
+  adminReturnRequestController,
+  adminTestimonialController,
+  adminReviewController,
+  adminReelController,
+  adminDashboardController,
+  adminAnalyticsController
 };

@@ -23,6 +23,10 @@ const userReturnRequestRepository = require("./user/returnRequest.repository");
 const userReturnItemRepository = require("./user/returnItem.repository");
 const userReturnShipmentRepository = require("./user/returnShipment.repository");
 const userReturnRefundRepository = require("./user/returnRefund.repository");
+const userTestimonialRepository = require('./user/testimonial.repository');
+const userReviewRepository = require("./user/review.repository");
+const userReviewImageRepository = require("./user/reviewImage.repository");
+const userReelRepository = require('./user/reel.repository');
 
 const adminAuthRepository = require("./admin/auth.repository");
 const adminCategoryRepository = require("./admin/category.repository");
@@ -47,6 +51,11 @@ const adminPaymentRepository = require("./admin/payment.repository");
 const adminFavouriteRepository = require("./admin/favourite.repository");
 const adminShipmentRepository = require("./admin/shipment.repository");
 const adminReturnRequestRepository = require("./admin/returnRequest.repository");
+const adminTestimonialRepository = require("./admin/testimonial.repository");
+const adminReviewRepository = require("./admin/review.repository");
+const adminReelRepository = require("./admin/reel.repository");
+const adminDashboardRepository = require("./admin/dashboard.repository");
+const adminAnalyticsRepository = require("./admin/analytics.repository");
 
 module.exports = {
   userAuthRepository,
@@ -73,6 +82,10 @@ module.exports = {
   userReturnItemRepository,
   userReturnShipmentRepository,
   userReturnRefundRepository,
+  userTestimonialRepository,
+  userReviewRepository,
+  userReviewImageRepository,
+  userReelRepository,
 
   adminAuthRepository,
   adminCategoryRepository,
@@ -96,5 +109,10 @@ module.exports = {
   adminPaymentRepository,
   adminFavouriteRepository,
   adminShipmentRepository,
-  adminReturnRequestRepository
+  adminReturnRequestRepository,
+  adminTestimonialRepository,
+  adminReviewRepository,
+  adminReelRepository,
+  adminDashboardRepository,
+  adminAnalyticsRepository
 };

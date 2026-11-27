@@ -1,82 +1,93 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
+
 import {
   ArrowRight,
   Crown,
   TrendingUp,
 } from "lucide-react";
 
-/* ========================= Types ========================= */
+import type {
+  DashboardTopProduct,
+} from "@/src/types/admin/dashboard.types";
 
-interface TopProduct {
-  id: number;
-  name: string;
-  category: string;
-  image: string;
-  sold: number;
-  revenue: number;
+/* ========================= Props ========================= */
+
+interface DashboardTopProductsProps {
+  products: DashboardTopProduct[];
+  isLoading?: boolean;
 }
-
-/* ========================= Data ========================= */
-
-const TOP_PRODUCTS: TopProduct[] = [
-  {
-    id: 1,
-    name: "Ceramic Dinner Set",
-    category: "Dining",
-    image: "/assets/images/home/home_lifestyle.jpg",
-    sold: 186,
-    revenue: 68240,
-  },
-  {
-    id: 2,
-    name: "Minimal Storage Basket",
-    category: "Storage",
-    image: "/assets/images/home/home_lifestyle.jpg",
-    sold: 154,
-    revenue: 48600,
-  },
-  {
-    id: 3,
-    name: "Premium Coffee Mug",
-    category: "Coffee & Tea",
-    image: "/assets/images/home/home_lifestyle.jpg",
-    sold: 132,
-    revenue: 35640,
-  },
-  {
-    id: 4,
-    name: "Wooden Serving Tray",
-    category: "Kitchen",
-    image: "/assets/images/home/home_lifestyle.jpg",
-    sold: 118,
-    revenue: 32980,
-  },
-  {
-    id: 5,
-    name: "Decorative Table Vase",
-    category: "Home Decor",
-    image: "/assets/images/home/home_lifestyle.jpg",
-    sold: 96,
-    revenue: 28440,
-  },
-];
-
-const MAX_SOLD = Math.max(
-  ...TOP_PRODUCTS.map((product) => product.sold),
-);
 
 /* ========================= Helpers ========================= */
 
-function formatCurrency(value: number) {
-  return `₹${value.toLocaleString("en-IN")}`;
+function getSafeNumber(value: unknown): number {
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : 0;
+}
+
+function formatCurrency(value: number): string {
+  return `₹${value.toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  })}`;
+}
+
+function getProductImage(product: DashboardTopProduct): string {
+  return (
+    product.image ||
+    product.productImage ||
+    "/assets/images/home/home_lifestyle.jpg"
+  );
+}
+
+/* ========================= Loading Skeleton ========================= */
+
+function ProductLoadingSkeleton() {
+  return (
+    <div className="divide-y divide-[#6B3E1E]/7">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div
+          key={index}
+          className="flex items-center gap-3 px-5 py-4 sm:gap-4 sm:px-6"
+        >
+          <div className="hidden h-7 w-7 shrink-0 animate-pulse rounded-lg bg-[#F8F5F0] sm:block" />
+
+          <div className="h-12 w-12 shrink-0 animate-pulse rounded-xl bg-[#F8F5F0] sm:h-14 sm:w-14" />
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex justify-between gap-3">
+              <div className="space-y-2">
+                <div className="h-3 w-32 animate-pulse rounded bg-[#F8F5F0]" />
+                <div className="h-2.5 w-20 animate-pulse rounded bg-[#F8F5F0]" />
+              </div>
+
+              <div className="h-3 w-16 animate-pulse rounded bg-[#F8F5F0]" />
+            </div>
+
+            <div className="h-1.5 w-full animate-pulse rounded-full bg-[#F8F5F0]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /* ========================= Component ========================= */
 
-export default function DashboardTopProducts() {
+export default function DashboardTopProducts({
+  products,
+  isLoading = false,
+}: DashboardTopProductsProps) {
+  const maxSold = Math.max(
+    0,
+    ...products.map((product) =>
+      getSafeNumber(product.unitsSold)
+    )
+  );
+
   return (
     <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white shadow-[0_8px_30px_rgba(41,35,31,0.04)]">
       {/* ========================= Header ========================= */}
@@ -119,93 +130,120 @@ export default function DashboardTopProducts() {
 
       {/* ========================= Products ========================= */}
 
-      <div className="divide-y divide-[#6B3E1E]/7">
-        {TOP_PRODUCTS.map((product, index) => {
-          const progress =
-            (product.sold / MAX_SOLD) * 100;
+      {isLoading ? (
+        <ProductLoadingSkeleton />
+      ) : products.length === 0 ? (
+        /* ========================= Empty State ========================= */
 
-          return (
-            <div
-              key={product.id}
-              className="group px-5 py-4 transition-colors duration-200 hover:bg-[#FFF9F2]/50 sm:px-6"
-            >
-              <div className="flex items-center gap-3 sm:gap-4">
-                {/* Rank */}
+        <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 px-5 text-center">
+          <Crown
+            size={30}
+            strokeWidth={1.5}
+            className="text-[#C5B9AD]"
+          />
 
-                <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F8F5F0] text-[10px] font-semibold text-[#8A7D72] sm:flex">
-                  {String(index + 1).padStart(2, "0")}
-                </div>
+          <p className="text-sm font-medium text-[#8A7D72]">
+            No top products available
+          </p>
 
-                {/* Product Image */}
+          <p className="text-xs text-[#A0958C]">
+            Product sales performance will appear here.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-[#6B3E1E]/7">
+            {products.map((product, index) => {
+              const sold = getSafeNumber(product.unitsSold);
+              const revenue = getSafeNumber(product.revenue);
 
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F8F5F0] sm:h-14 sm:w-14">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="56px"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
+              const progress =
+                maxSold > 0
+                  ? (sold / maxSold) * 100
+                  : 0;
 
-                {/* Product Info */}
+              const image = getProductImage(product);
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-xs font-semibold text-[#29231F] sm:text-sm">
-                        {product.name}
-                      </h3>
+            return (
+              <div
+                key={product.uuid || product.id || `top-product-${index}`}
+                className="group px-5 py-4 transition-colors duration-200 hover:bg-[#FFF9F2]/50 sm:px-6"
+              >
+                <div className="flex items-center gap-3 sm:gap-4">
+                  {/* Rank */}
 
-                      <p className="mt-0.5 text-[10px] text-[#A0958C]">
-                        {product.category}
-                      </p>
-                    </div>
-
-                    {/* Revenue */}
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-xs font-semibold text-[#29231F] sm:text-sm">
-                        {formatCurrency(
-                          product.revenue,
-                        )}
-                      </p>
-
-                      <p className="mt-0.5 text-[9px] text-[#A0958C]">
-                        Revenue
-                      </p>
-                    </div>
+                  <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F8F5F0] text-[10px] font-semibold text-[#8A7D72] sm:flex">
+                    {String(index + 1).padStart(2, "0")}
                   </div>
 
-                  {/* Sales Progress */}
+                  {/* Product Image */}
 
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F8F5F0]">
-                      <div
-                        className="h-full rounded-full bg-[#6B3E1E] transition-all duration-500"
-                        style={{
-                          width: `${progress}%`,
-                        }}
-                      />
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F8F5F0] sm:h-14 sm:w-14">
+                    <Image
+                      src={image}
+                      alt={product.name || "Product"}
+                      fill
+                      sizes="56px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+
+                  {/* Product Info */}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-xs font-semibold text-[#29231F] sm:text-sm">
+                          {product.name}
+                        </h3>
+
+                        <p className="mt-0.5 text-[10px] text-[#A0958C]">
+                          {product.categoryName || "Uncategorized"}
+                        </p>
+                      </div>
+
+                      {/* Revenue */}
+
+                      <div className="shrink-0 text-right">
+                        <p className="text-xs font-semibold text-[#29231F] sm:text-sm">
+                          {formatCurrency(revenue)}
+                        </p>
+
+                        <p className="mt-0.5 text-[9px] text-[#A0958C]">
+                          Revenue
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-[#6B3E1E]">
-                      <TrendingUp
-                        size={11}
-                        strokeWidth={1.8}
-                      />
+                    {/* Sales Progress */}
 
-                      <span>
-                        {product.sold} sold
-                      </span>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F8F5F0]">
+                        <div
+                          className="h-full rounded-full bg-[#6B3E1E] transition-all duration-500"
+                          style={{
+                            width: `${progress}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-[#6B3E1E]">
+                        <TrendingUp
+                          size={11}
+                          strokeWidth={1.8}
+                        />
+
+                        <span>
+                          {sold.toLocaleString("en-IN")} sold
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* ========================= Footer ========================= */}
 

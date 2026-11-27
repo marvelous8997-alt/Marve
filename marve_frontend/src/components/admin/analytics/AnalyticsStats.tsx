@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { ElementType } from "react";
@@ -12,75 +13,222 @@ import {
   UsersRound,
 } from "lucide-react";
 
-/* ========================= Types ========================= */
+import type {
+  AnalyticsOverview,
+} from "@/src/types/admin/analytics.types";
 
-interface AnalyticsStat {
+/* =========================================================
+   TYPES
+========================================================= */
+
+interface AnalyticsStatsProps {
+  overview: AnalyticsOverview | null;
+  isLoading?: boolean;
+}
+
+interface AnalyticsStatItem {
   label: string;
   value: string;
-  change: string;
+  change: string | null;
   comparison: string;
   trend: "up" | "down";
   icon: ElementType;
   description: string;
 }
 
-/* ========================= Data ========================= */
+/* =========================================================
+   HELPERS
+========================================================= */
 
-const ANALYTICS_STATS: AnalyticsStat[] = [
-  {
-    label: "Total Revenue",
-    value: "₹8,42,680",
-    change: "14.8%",
-    comparison: "vs previous period",
-    trend: "up",
-    icon: CircleDollarSign,
-    description: "Gross sales generated",
-  },
-  {
-    label: "Total Orders",
-    value: "4,286",
-    change: "8.4%",
-    comparison: "vs previous period",
-    trend: "up",
-    icon: ShoppingCart,
-    description: "Orders received",
-  },
-  {
-    label: "Average Order Value",
-    value: "₹1,967",
-    change: "5.2%",
-    comparison: "vs previous period",
-    trend: "up",
-    icon: Sparkles,
-    description: "Average revenue per order",
-  },
-  {
-    label: "Conversion Rate",
-    value: "3.84%",
-    change: "0.6%",
-    comparison: "vs previous period",
-    trend: "up",
-    icon: Percent,
-    description: "Visitors converted to orders",
-  },
-  {
-    label: "Returning Customers",
-    value: "38.6%",
-    change: "2.4%",
-    comparison: "vs previous period",
-    trend: "up",
-    icon: UsersRound,
-    description: "Customers who purchased again",
-  },
-];
+type MetricRecord = Record<string, unknown>;
 
-/* ========================= Component ========================= */
+const isRecord = (value: unknown): value is MetricRecord =>
+  typeof value === "object" && value !== null;
 
-export default function AnalyticsStats() {
+const getMetricValue = (metric: unknown): number | null => {
+  if (typeof metric === "number" && Number.isFinite(metric)) {
+    return metric;
+  }
+
+  if (typeof metric === "string" && metric.trim() !== "") {
+    const parsed = Number(metric);
+
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  if (isRecord(metric)) {
+    const value =
+      metric.value ??
+      metric.percentage ??
+      metric.rate ??
+      metric.count ??
+      metric.total;
+
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value === "string" && value.trim() !== "") {
+      const parsed = Number(value);
+
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+  }
+
+  return null;
+};
+
+const getMetricChange = (metric: unknown): number | null => {
+  if (!isRecord(metric)) return null;
+
+  const change =
+    metric.change ??
+    metric.changePercentage ??
+    metric.growth;
+
+  if (typeof change === "number" && Number.isFinite(change)) {
+    return change;
+  }
+
+  if (typeof change === "string" && change.trim() !== "") {
+    const parsed = Number(change.replace("%", ""));
+
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
+};
+
+const getMetricTrend = (
+  metric: unknown,
+  change: number | null
+): "up" | "down" => {
+  if (isRecord(metric)) {
+    if (metric.trend === "up" || metric.trend === "down") {
+      return metric.trend;
+    }
+  }
+
+  return change !== null && change < 0 ? "down" : "up";
+};
+
+const formatCurrency = (value: number | null): string => {
+  if (value === null) return "—";
+
+  return `₹${value.toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  })}`;
+};
+
+const formatNumber = (value: number | null): string => {
+  if (value === null) return "—";
+
+  return value.toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  });
+};
+
+const formatPercentage = (value: number | null): string => {
+  if (value === null) return "—";
+
+  return `${value.toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}%`;
+};
+
+const formatChange = (change: number | null): string | null => {
+  if (change === null) return null;
+
+  return `${Math.abs(change).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}%`;
+};
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
+export default function AnalyticsStats({
+  overview,
+  isLoading = false,
+}: AnalyticsStatsProps) {
+  const overviewData = overview as
+    | (AnalyticsOverview & MetricRecord)
+    | null;
+
+  const totalRevenue = overviewData?.totalRevenue;
+  const totalOrders = overviewData?.totalOrders;
+  const averageOrderValue = overviewData?.averageOrderValue;
+  const conversionRate = overviewData?.conversionRate;
+  const returningCustomers = overviewData?.returningCustomers;
+
+  const createStat = (
+    label: string,
+    metric: unknown,
+    icon: ElementType,
+    description: string,
+    formatter: (value: number | null) => string
+  ): AnalyticsStatItem => {
+    const value = getMetricValue(metric);
+    const change = getMetricChange(metric);
+
+    return {
+      label,
+      value: formatter(value),
+      change: formatChange(change),
+      comparison: "vs previous period",
+      trend: getMetricTrend(metric, change),
+      icon,
+      description,
+    };
+  };
+
+  const stats: AnalyticsStatItem[] = [
+    createStat(
+      "Total Revenue",
+      totalRevenue,
+      CircleDollarSign,
+      "Revenue generated",
+      formatCurrency
+    ),
+
+    createStat(
+      "Total Orders",
+      totalOrders,
+      ShoppingCart,
+      "Orders received",
+      formatNumber
+    ),
+
+    createStat(
+      "Average Order Value",
+      averageOrderValue,
+      Sparkles,
+      "Average revenue per order",
+      formatCurrency
+    ),
+
+    createStat(
+      "Conversion Rate",
+      conversionRate,
+      Percent,
+      "Visitors converted to orders",
+      formatPercentage
+    ),
+
+    createStat(
+      "Returning Customers",
+      returningCustomers,
+      UsersRound,
+      "Customers who purchased again",
+      formatPercentage
+    ),
+  ];
+
   return (
     <section>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {ANALYTICS_STATS.map((stat) => {
+        {stats.map((stat) => {
           const Icon = stat.icon;
 
           const isPositive = stat.trend === "up";
@@ -104,27 +252,31 @@ export default function AnalyticsStats() {
 
                 {/* Change */}
 
-                <div
-                  className={`flex items-center gap-0.5 rounded-full px-2 py-1 text-[10px] font-semibold ${
-                    isPositive
-                      ? "bg-[#6B3E1E]/8 text-[#6B3E1E]"
-                      : "bg-red-50 text-red-600"
-                  }`}
-                >
-                  {isPositive ? (
-                    <ArrowUpRight
-                      size={12}
-                      strokeWidth={1.8}
-                    />
-                  ) : (
-                    <ArrowDownRight
-                      size={12}
-                      strokeWidth={1.8}
-                    />
-                  )}
+                {isLoading ? (
+                  <div className="h-6 w-16 animate-pulse rounded-full bg-[#F8F5F0]" />
+                ) : stat.change !== null ? (
+                  <div
+                    className={`flex items-center gap-0.5 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                      isPositive
+                        ? "bg-[#6B3E1E]/8 text-[#6B3E1E]"
+                        : "bg-red-50 text-red-600"
+                    }`}
+                  >
+                    {isPositive ? (
+                      <ArrowUpRight
+                        size={12}
+                        strokeWidth={1.8}
+                      />
+                    ) : (
+                      <ArrowDownRight
+                        size={12}
+                        strokeWidth={1.8}
+                      />
+                    )}
 
-                  <span>{stat.change}</span>
-                </div>
+                    <span>{stat.change}</span>
+                  </div>
+                ) : null}
               </div>
 
               {/* ========================= Content ========================= */}
@@ -134,9 +286,13 @@ export default function AnalyticsStats() {
                   {stat.label}
                 </p>
 
-                <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F] sm:text-[22px]">
-                  {stat.value}
-                </p>
+                {isLoading ? (
+                  <div className="mt-2 h-7 w-28 animate-pulse rounded-md bg-[#F8F5F0]" />
+                ) : (
+                  <p className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#29231F] sm:text-[22px]">
+                    {stat.value}
+                  </p>
+                )}
 
                 <p className="mt-1.5 truncate text-[10px] text-[#A0958C]">
                   {stat.description}
@@ -146,16 +302,24 @@ export default function AnalyticsStats() {
               {/* ========================= Comparison ========================= */}
 
               <div className="mt-4 flex items-center gap-1.5 border-t border-[#6B3E1E]/8 pt-3">
-                <span
-                  className={`text-[10px] font-semibold ${
-                    isPositive
-                      ? "text-[#6B3E1E]"
-                      : "text-red-600"
-                  }`}
-                >
-                  {isPositive ? "+" : "-"}
-                  {stat.change}
-                </span>
+                {isLoading ? (
+                  <div className="h-3 w-12 animate-pulse rounded bg-[#F8F5F0]" />
+                ) : stat.change !== null ? (
+                  <span
+                    className={`text-[10px] font-semibold ${
+                      isPositive
+                        ? "text-[#6B3E1E]"
+                        : "text-red-600"
+                    }`}
+                  >
+                    {isPositive ? "+" : "-"}
+                    {stat.change}
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-semibold text-[#A0958C]">
+                    —
+                  </span>
+                )}
 
                 <span className="truncate text-[10px] text-[#A0958C]">
                   {stat.comparison}

@@ -19,21 +19,58 @@ import {
   useState,
 } from "react";
 
-import type { Testimonial } from "@/src/components/admin/testimonial/TestimonialTable";
+import type {
+  Testimonial,
+  TestimonialFormData,
+} from "@/src/types/admin/testimonial.types";
+
+export type { TestimonialFormData } from "@/src/types/admin/testimonial.types";
 
 /* ========================= Types ========================= */
 
-export interface TestimonialFormData {
-  customerName: string;
-  customerRole: string;
-  customerCompany: string;
-  customerImage: string;
-  message: string;
-  rating: number;
-  status: "ACTIVE" | "INACTIVE";
-  isFeatured: boolean;
-  sortOrder: number;
-}
+const getInitialFormData = (
+  testimonial?: Testimonial | null,
+): TestimonialFormData => ({
+  customerName:
+    testimonial?.customerName ??
+    testimonial?.customer_name ??
+    "",
+
+  customerRole:
+    testimonial?.customerRole ??
+    testimonial?.customer_role ??
+    "",
+
+  customerCompany:
+    testimonial?.customerCompany ??
+    testimonial?.customer_company ??
+    "",
+
+  customerImage: null,
+
+  existingCustomerImage:
+    testimonial?.customerImage ??
+    testimonial?.customer_image ??
+    null,
+
+  removeCustomerImage: false,
+
+  message: testimonial?.message ?? "",
+
+  rating: testimonial?.rating ?? 5,
+
+  status: testimonial?.status ?? "ACTIVE",
+
+  isFeatured:
+    testimonial?.isFeatured ??
+    testimonial?.is_featured ??
+    false,
+
+  sortOrder:
+    testimonial?.sortOrder ??
+    testimonial?.sort_order ??
+    0,
+});
 
 interface TestimonialFormProps {
   testimonial?: Testimonial | null;
@@ -59,82 +96,37 @@ export default function TestimonialForm({
 
   /* ========================= State ========================= */
 
-  const [formData, setFormData] =
-    useState<TestimonialFormData>({
-      customerName:
-        testimonial?.customerName ?? "",
+const [formData, setFormData] =
+  useState<TestimonialFormData>(() =>
+    getInitialFormData(testimonial),
+  );
 
-      customerRole:
-        testimonial?.customerRole ?? "",
-
-      customerCompany:
-        testimonial?.customerCompany ?? "",
-
-      customerImage:
-        testimonial?.customerImage ?? "",
-
-      message:
-        testimonial?.message ?? "",
-
-      rating:
-        testimonial?.rating ?? 5,
-
-      status:
-        testimonial?.status ?? "ACTIVE",
-
-      isFeatured:
-        testimonial?.isFeatured ?? false,
-
-      sortOrder:
-        testimonial?.sortOrder ?? 1,
-    });
-
-  const [imagePreview, setImagePreview] =
-    useState<string>(
-      testimonial?.customerImage ?? "",
-    );
-
-  const [imageFile, setImageFile] =
-    useState<File | undefined>();
+const [imagePreview, setImagePreview] =
+  useState<string>(
+    testimonial?.customerImage ??
+      testimonial?.customer_image ??
+      "",
+  );
 
   /* ========================= Sync Edit Data ========================= */
 
-  useEffect(() => {
-    setFormData({
-      customerName:
-        testimonial?.customerName ?? "",
+useEffect(() => {
+  setFormData(getInitialFormData(testimonial));
 
-      customerRole:
-        testimonial?.customerRole ?? "",
+  setImagePreview(
+    testimonial?.customerImage ??
+      testimonial?.customer_image ??
+      "",
+  );
+}, [testimonial]);
 
-      customerCompany:
-        testimonial?.customerCompany ?? "",
-
-      customerImage:
-        testimonial?.customerImage ?? "",
-
-      message:
-        testimonial?.message ?? "",
-
-      rating:
-        testimonial?.rating ?? 5,
-
-      status:
-        testimonial?.status ?? "ACTIVE",
-
-      isFeatured:
-        testimonial?.isFeatured ?? false,
-
-      sortOrder:
-        testimonial?.sortOrder ?? 1,
-    });
-
-    setImagePreview(
-      testimonial?.customerImage ?? "",
-    );
-
-    setImageFile(undefined);
-  }, [testimonial]);
+useEffect(() => {
+  return () => {
+    if (imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+  };
+}, [imagePreview]);
 
   /* ========================= Customer Name ========================= */
 
@@ -149,46 +141,70 @@ export default function TestimonialForm({
 
   /* ========================= Image Change ========================= */
 
-  const handleImageChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
+const handleImageChange = (
+  event: ChangeEvent<HTMLInputElement>,
+) => {
+  const file = event.target.files?.[0];
 
-    if (!file) {
-      return;
-    }
+  if (!file) return;
 
-    if (imagePreview) {
-      URL.revokeObjectURL(imagePreview);
-    }
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+  ];
 
-    const previewUrl =
-      URL.createObjectURL(file);
+  const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
-    setImageFile(file);
-    setImagePreview(previewUrl);
-
+  if (!allowedTypes.includes(file.type)) {
+    alert("Only JPG, PNG and WebP images are allowed.");
     event.target.value = "";
-  };
+    return;
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    alert("Image size must not exceed 10 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  const previewUrl = URL.createObjectURL(file);
+
+  setFormData((previous) => ({
+    ...previous,
+    customerImage: file,
+    removeCustomerImage: false,
+  }));
+
+  setImagePreview((previous) => {
+    if (previous.startsWith("blob:")) {
+      URL.revokeObjectURL(previous);
+    }
+
+    return previewUrl;
+  });
+
+  event.target.value = "";
+};
 
   /* ========================= Remove Image ========================= */
 
-  const handleRemoveImage = () => {
-    if (
-      imagePreview &&
-      imagePreview.startsWith("blob:")
-    ) {
-      URL.revokeObjectURL(imagePreview);
+const handleRemoveImage = () => {
+  setImagePreview((previous) => {
+    if (previous.startsWith("blob:")) {
+      URL.revokeObjectURL(previous);
     }
 
-    setImagePreview("");
-    setImageFile(undefined);
+    return "";
+  });
 
-    setFormData((previous) => ({
-      ...previous,
-      customerImage: "",
-    }));
-  };
+  setFormData((previous) => ({
+    ...previous,
+    customerImage: null,
+    existingCustomerImage: null,
+    removeCustomerImage: true,
+  }));
+};
 
   /* ========================= Rating ========================= */
 
@@ -203,52 +219,52 @@ export default function TestimonialForm({
 
   /* ========================= Submit ========================= */
 
-  const handleSubmit = (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault();
+const handleSubmit = (
+  event: FormEvent<HTMLFormElement>,
+) => {
+  event.preventDefault();
 
-    if (
-      !formData.customerName.trim() ||
-      !formData.message.trim() ||
-      !formData.rating
-    ) {
-      return;
-    }
+  const customerName = formData.customerName.trim();
+  const message = formData.message.trim();
 
-    onSubmit?.({
-      ...formData,
+  if (!customerName || !message) {
+    return;
+  }
 
-      customerName:
-        formData.customerName.trim(),
+  const rating = Number(formData.rating);
+  const sortOrder = Number(formData.sortOrder);
 
-      customerRole:
-        formData.customerRole.trim(),
+  if (
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 5
+  ) {
+    return;
+  }
 
-      customerCompany:
-        formData.customerCompany.trim(),
+  if (
+    !Number.isInteger(sortOrder) ||
+    sortOrder < 0
+  ) {
+    return;
+  }
 
-      customerImage:
-        imageFile
-          ? imagePreview
-          : formData.customerImage.trim(),
+  onSubmit?.({
+    ...formData,
 
-      message:
-        formData.message.trim(),
+    customerName,
 
-      rating:
-        Math.min(
-          5,
-          Math.max(
-            1,
-            Number(formData.rating) || 5,
-          ),
-        ),
+    customerRole: formData.customerRole.trim(),
 
-      sortOrder:
-        Number(formData.sortOrder) || 1,
-    });
-  };
+    customerCompany: formData.customerCompany.trim(),
+
+    message,
+
+    rating,
+
+    sortOrder,
+  });
+};
 
   /* ========================= Render ========================= */
 
@@ -526,9 +542,8 @@ export default function TestimonialForm({
             <div className="flex flex-wrap items-center gap-2">
               {[1, 2, 3, 4, 5].map(
                 (rating) => {
-                  const isSelected =
-                    rating <=
-                    formData.rating;
+  const isSelected =
+    rating <= Number(formData.rating);
 
                   return (
                     <button
@@ -674,15 +689,15 @@ export default function TestimonialForm({
             <input
               id="testimonial-sort-order"
               type="number"
-              min={1}
+              min={0}
               value={formData.sortOrder}
               onChange={(event) =>
                 setFormData((previous) => ({
                   ...previous,
                   sortOrder:
-                    Number(
-                      event.target.value,
-                    ) || 1,
+  event.target.value === ""
+    ? ""
+    : Number(event.target.value),
                 }))
               }
               disabled={isSubmitting}

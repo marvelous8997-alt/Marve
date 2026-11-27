@@ -21,6 +21,9 @@ const userAddressService = require("./user/address.service");
 const userShipmentService = require("./user/shipment.service");
 const userReturnRequestService = require("./user/returnRequest.service");
 const userReturnShipmentService = require("./user/returnShipment.service");
+const userTestimonialService = require("./user/testimonial.service");
+const userReviewService = require("./user/review.service");
+const userReelService = require('./user/reel.service');
 
 const adminAuthService = require("./admin/auth.service");
 const adminCategoryService = require("./admin/category.service");
@@ -43,6 +46,11 @@ const adminPaymentService = require("./admin/payment.service");
 const adminFavouriteService = require("./admin/favourite.service");
 const adminShipmentService = require("./admin/shipment.service");
 const adminReturnRequestService = require("./admin/returnRequest.service");
+const adminTestimonialService = require("./admin/testimonial.service");
+const adminReviewService = require("./admin/review.service");
+const adminReelService = require("./admin/reel.service");
+const adminDashboardService = require("./admin/dashboard.service");
+const adminAnalyticsService = require('./admin/analytics.service');
 
 module.exports = {
   userAuthService,
@@ -67,6 +75,9 @@ module.exports = {
   userShipmentService,
   userReturnRequestService,
   userReturnShipmentService,
+  userTestimonialService,
+  userReviewService,
+  userReelService,
 
   adminAuthService,
   adminCategoryService,
@@ -88,5 +99,10 @@ module.exports = {
   adminPaymentService,
   adminFavouriteService,
   adminShipmentService,
-  adminReturnRequestService
+  adminReturnRequestService,
+  adminTestimonialService,
+  adminReviewService,
+  adminReelService,
+  adminDashboardService,
+  adminAnalyticsService
 };

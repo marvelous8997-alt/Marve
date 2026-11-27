@@ -1,10 +1,91 @@
+
 "use client";
 
-import { Download, TrendingUp } from "lucide-react";
+import { Download, TrendingUp, Loader2 } from "lucide-react";
 
-/* ========================= Component ========================= */
+import type {
+  AnalyticsRange,
+} from "@/src/types/admin/analytics.types";
 
-export default function AnalyticsHeader() {
+/* =========================================================
+   TYPES
+========================================================= */
+
+interface AnalyticsHeaderProps {
+  range: AnalyticsRange;
+
+  startDate?: string;
+  endDate?: string;
+
+  onExport: () => void | Promise<void>;
+
+  isExporting?: boolean;
+}
+
+/* =========================================================
+   PERIOD LABEL HELPER
+========================================================= */
+
+const getPeriodLabel = (
+  range: AnalyticsRange,
+  startDate?: string,
+  endDate?: string
+): string => {
+  switch (range) {
+    case "TODAY":
+      return "Today";
+
+    case "7D":
+      return "Last 7 Days";
+
+    case "30D":
+      return "Last 30 Days";
+
+    case "90D":
+      return "Last 90 Days";
+
+    case "THIS_YEAR":
+      return "This Year";
+
+    case "CUSTOM":
+      if (startDate && endDate) {
+        const formatDate = (date: string) =>
+          new Date(`${date}T00:00:00`).toLocaleDateString(
+            "en-IN",
+            {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }
+          );
+
+        return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+      }
+
+      return "Custom Range";
+
+    default:
+      return "Last 30 Days";
+  }
+};
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
+export default function AnalyticsHeader({
+  range,
+  startDate,
+  endDate,
+  onExport,
+  isExporting = false,
+}: AnalyticsHeaderProps) {
+  const periodLabel = getPeriodLabel(
+    range,
+    startDate,
+    endDate
+  );
+
   return (
     <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       {/* ========================= Left ========================= */}
@@ -50,8 +131,8 @@ export default function AnalyticsHeader() {
               Period
             </p>
 
-            <p className="mt-0.5 text-xs font-medium text-[#665B53]">
-              Last 30 Days
+            <p className="mt-0.5 max-w-[180px] truncate text-xs font-medium text-[#665B53]">
+              {periodLabel}
             </p>
           </div>
         </div>
@@ -60,14 +141,26 @@ export default function AnalyticsHeader() {
 
         <button
           type="button"
-          className="flex h-10 items-center gap-2 rounded-xl bg-[#6B3E1E] px-3.5 text-xs font-semibold text-white shadow-[0_5px_16px_rgba(107,62,30,0.14)] transition-all duration-200 hover:bg-[#A66A32] active:scale-[0.98]"
+          onClick={() => void onExport()}
+          disabled={isExporting}
+          className="flex h-10 items-center gap-2 rounded-xl bg-[#6B3E1E] px-3.5 text-xs font-semibold text-white shadow-[0_5px_16px_rgba(107,62,30,0.14)] transition-all duration-200 hover:bg-[#A66A32] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
         >
-          <Download
-            size={15}
-            strokeWidth={1.8}
-          />
+          {isExporting ? (
+            <Loader2
+              size={15}
+              strokeWidth={1.8}
+              className="animate-spin"
+            />
+          ) : (
+            <Download
+              size={15}
+              strokeWidth={1.8}
+            />
+          )}
 
-          <span>Export</span>
+          <span>
+            {isExporting ? "Exporting..." : "Export"}
+          </span>
         </button>
       </div>
     </section>

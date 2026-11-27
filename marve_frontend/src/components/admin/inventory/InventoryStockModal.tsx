@@ -156,18 +156,24 @@ export default function InventoryStockModal({
     newStock <=
       (item?.lowStockThreshold ?? 0);
 
-  const isValidQuantity =
-    parsedQuantity > 0;
+const isValidQuantity =
+  Number.isSafeInteger(parsedQuantity) &&
+  parsedQuantity > 0;
 
-  const isRemoveTooMuch =
-    adjustmentType === "REMOVE" &&
-    parsedQuantity > currentStock;
+const isValidReason =
+  reason.trim().length > 0 &&
+  reason.trim().length <= 100;
 
-  const canSubmit =
-    Boolean(item) &&
-    isValidQuantity &&
-    !isRemoveTooMuch &&
-    !isSaving;
+const isRemoveTooMuch =
+  adjustmentType === "REMOVE" &&
+  parsedQuantity > currentStock;
+
+const canSubmit =
+  Boolean(item) &&
+  isValidQuantity &&
+  isValidReason &&
+  !isRemoveTooMuch &&
+  !isSaving;
 
   /* ========================= Submit ========================= */
 
@@ -196,11 +202,9 @@ try {
   );
 
   onClose();
-} catch (error) {
-  console.error(
-    "Failed to adjust inventory stock:",
-    error,
-  );
+} catch {
+  // The inventory hook already displays the error toast.
+  // Keep the modal open so the admin can correct the input.
 } finally {
   setIsSaving(false);
 }
@@ -483,33 +487,52 @@ try {
                   {/* Reason */}
 
                   <div className="mt-4">
-                    <label
-                      htmlFor="inventory-stock-reason"
-                      className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A7D72]"
-                    >
-                      Reason
-                      <span className="ml-1 font-normal normal-case tracking-normal text-[#A0958C]">
-                        (Optional)
-                      </span>
-                    </label>
+                 <label
+  htmlFor="inventory-stock-reason"
+  className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A7D72]"
+>
+  Reason
+  <span className="ml-1 font-normal normal-case tracking-normal text-red-500">
+    (Required)
+  </span>
+</label>
 
                     <textarea
-                      id="inventory-stock-reason"
-                      value={reason}
-                      onChange={(event) =>
-                        setReason(
-                          event.target.value,
-                        )
-                      }
-                      rows={3}
-                      placeholder={
-                        adjustmentType ===
-                        "ADD"
-                          ? "e.g. New stock received..."
-                          : "e.g. Damaged or missing stock..."
-                      }
-                      className="w-full resize-none rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0]/55 px-3.5 py-3 text-xs leading-5 text-[#29231F] outline-none transition-all duration-200 placeholder:text-[#A0958C] focus:border-[#6B3E1E]/30 focus:bg-white focus:ring-2 focus:ring-[#6B3E1E]/8"
-                    />
+  id="inventory-stock-reason"
+  value={reason}
+  onChange={(event) =>
+    setReason(event.target.value)
+  }
+  rows={3}
+  maxLength={100}
+  required
+  placeholder={
+    adjustmentType === "ADD"
+      ? "e.g. New stock received..."
+      : "e.g. Damaged or missing stock..."
+  }
+  className="w-full resize-none rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0]/55 px-3.5 py-3 text-xs leading-5 text-[#29231F] outline-none transition-all duration-200 placeholder:text-[#A0958C] focus:border-[#6B3E1E]/30 focus:bg-white focus:ring-2 focus:ring-[#6B3E1E]/8"
+/>
+
+<div className="mt-1.5 flex items-center justify-between gap-2">
+  {!reason.trim() ? (
+    <p className="text-[10px] text-red-500">
+      Please enter a stock adjustment reason.
+    </p>
+  ) : reason.trim().length > 100 ? (
+    <p className="text-[10px] text-red-500">
+      Reason cannot exceed 100 characters.
+    </p>
+  ) : (
+    <p className="text-[10px] text-[#A0958C]">
+      Enter why you are adjusting the stock.
+    </p>
+  )}
+
+  <span className="shrink-0 text-[10px] text-[#A0958C]">
+    {reason.length}/100
+  </span>
+</div>
                   </div>
                 </section>
 

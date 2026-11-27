@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -13,22 +14,20 @@ import {
   XCircle,
 } from "lucide-react";
 
-import type { Testimonial } from "@/src/components/admin/testimonial/TestimonialTable";
+import type { ComponentType } from "react";
+import type { Testimonial } from "@/src/types/admin/testimonial.types";
 
 /* ========================= Props ========================= */
 
 interface TestimonialDetailsProps {
   testimonial: Testimonial;
-
   onEdit?: (testimonial: Testimonial) => void;
 }
 
 /* ========================= Helpers ========================= */
 
-function formatDate(date?: string) {
-  if (!date) {
-    return "";
-  }
+function formatDate(date?: string | null) {
+  if (!date) return "Not available";
 
   const parsedDate = new Date(date);
 
@@ -49,24 +48,22 @@ function renderStars(rating: number) {
     Math.min(5, Number(rating) || 0),
   );
 
-  return Array.from({ length: 5 }).map(
-    (_, index) => {
-      const filled = index < safeRating;
+  return Array.from({ length: 5 }).map((_, index) => {
+    const filled = index < safeRating;
 
-      return (
-        <Star
-          key={index}
-          size={14}
-          strokeWidth={1.7}
-          className={
-            filled
-              ? "fill-[#A66A32] text-[#A66A32]"
-              : "text-[#D8D0C9]"
-          }
-        />
-      );
-    },
-  );
+    return (
+      <Star
+        key={index}
+        size={14}
+        strokeWidth={1.7}
+        className={
+          filled
+            ? "fill-[#A66A32] text-[#A66A32]"
+            : "text-[#D8D0C9]"
+        }
+      />
+    );
+  });
 }
 
 /* ========================= Status Badge ========================= */
@@ -78,7 +75,7 @@ function StatusBadge({
 }: {
   label: string;
   active: boolean;
-  icon: React.ComponentType<{
+  icon: ComponentType<{
     size?: number;
     strokeWidth?: number;
   }>;
@@ -91,11 +88,7 @@ function StatusBadge({
           : "bg-[#F3F0ED] text-[#A0958C]"
       }`}
     >
-      <Icon
-        size={11}
-        strokeWidth={1.8}
-      />
-
+      <Icon size={11} strokeWidth={1.8} />
       {label}
     </div>
   );
@@ -107,19 +100,47 @@ export default function TestimonialDetails({
   testimonial,
   onEdit,
 }: TestimonialDetailsProps) {
-  const isActive =
-    testimonial.status === "ACTIVE";
+  /* ========================= Normalized Values ========================= */
+
+  const customerName =
+    testimonial.customerName ??
+    testimonial.customer_name ??
+    "Customer";
+
+  const customerRole =
+    testimonial.customerRole ??
+    testimonial.customer_role ??
+    "";
+
+  const customerCompany =
+    testimonial.customerCompany ??
+    testimonial.customer_company ??
+    "";
+
+  const customerImage =
+    testimonial.customerImage ??
+    testimonial.customer_image ??
+    "";
+
+  const isActive = testimonial.status === "ACTIVE";
 
   const isFeatured =
-    Boolean(testimonial.isFeatured);
+    testimonial.isFeatured ??
+    testimonial.is_featured ??
+    false;
+
+  const sortOrder =
+    testimonial.sortOrder ??
+    testimonial.sort_order ??
+    0;
 
   const rating = Math.max(
     0,
-    Math.min(
-      5,
-      Number(testimonial.rating) || 0,
-    ),
+    Math.min(5, Number(testimonial.rating) || 0),
   );
+
+  const createdAt = testimonial.createdAt;
+  const updatedAt = testimonial.updatedAt;
 
   return (
     <div className="space-y-5">
@@ -127,13 +148,14 @@ export default function TestimonialDetails({
 
       <section className="overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-white">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
+
           {/* Customer Image */}
 
           <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-[#F8F5F0] sm:h-32 sm:w-32">
-            {testimonial.customerImage ? (
+            {customerImage ? (
               <Image
-                src={testimonial.customerImage}
-                alt={testimonial.customerName}
+                src={customerImage}
+                alt={customerName}
                 fill
                 sizes="128px"
                 className="object-cover"
@@ -148,15 +170,9 @@ export default function TestimonialDetails({
               </div>
             )}
 
-            {/* Featured Badge */}
-
             {isFeatured && (
               <div className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-lg border border-white/80 bg-white px-2 py-1 text-[#6B3E1E] shadow-sm">
-                <Crown
-                  size={11}
-                  strokeWidth={1.8}
-                />
-
+                <Crown size={11} strokeWidth={1.8} />
                 <span className="text-[9px] font-semibold">
                   Featured
                 </span>
@@ -169,7 +185,7 @@ export default function TestimonialDetails({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold tracking-[-0.015em] text-[#29231F]">
-                {testimonial.customerName}
+                {customerName}
               </h2>
 
               <span
@@ -180,38 +196,26 @@ export default function TestimonialDetails({
                 }`}
               >
                 {isActive ? (
-                  <CheckCircle2
-                    size={11}
-                    strokeWidth={1.8}
-                  />
+                  <CheckCircle2 size={11} strokeWidth={1.8} />
                 ) : (
-                  <XCircle
-                    size={11}
-                    strokeWidth={1.8}
-                  />
+                  <XCircle size={11} strokeWidth={1.8} />
                 )}
 
-                {isActive
-                  ? "Active"
-                  : "Inactive"}
+                {isActive ? "Active" : "Inactive"}
               </span>
             </div>
 
-            {/* Customer Role / Company */}
-
-            {(testimonial.customerRole ||
-              testimonial.customerCompany) && (
+            {(customerRole || customerCompany) && (
               <p className="mt-1.5 text-xs text-[#8A7D72]">
-                {testimonial.customerRole}
+                {customerRole}
 
-                {testimonial.customerRole &&
-                  testimonial.customerCompany && (
-                    <span className="mx-1.5 text-[#C0B7AF]">
-                      •
-                    </span>
-                  )}
+                {customerRole && customerCompany && (
+                  <span className="mx-1.5 text-[#C0B7AF]">
+                    •
+                  </span>
+                )}
 
-                {testimonial.customerCompany}
+                {customerCompany}
               </p>
             )}
 
@@ -227,23 +231,19 @@ export default function TestimonialDetails({
               </span>
             </div>
 
-            {/* Message Preview */}
+            {/* Message */}
 
-            <p className="mt-3 max-w-2xl text-xs leading-5 text-[#665B53]">
+            <p className="mt-3 max-w-2xl whitespace-pre-wrap text-xs leading-5 text-[#665B53]">
               {testimonial.message}
             </p>
 
-            {/* Testimonial Settings */}
+            {/* Settings */}
 
             <div className="mt-3 flex flex-wrap gap-1.5">
               <StatusBadge
                 label="Published"
                 active={isActive}
-                icon={
-                  isActive
-                    ? CheckCircle2
-                    : XCircle
-                }
+                icon={isActive ? CheckCircle2 : XCircle}
               />
 
               <StatusBadge
@@ -259,16 +259,10 @@ export default function TestimonialDetails({
           {onEdit && (
             <button
               type="button"
-              onClick={() =>
-                onEdit(testimonial)
-              }
+              onClick={() => onEdit(testimonial)}
               className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#6B3E1E]/10 bg-white px-3 text-[10px] font-semibold text-[#6B3E1E] transition-all duration-200 hover:bg-[#F8F5F0] active:scale-[0.98]"
             >
-              <Pencil
-                size={13}
-                strokeWidth={1.8}
-              />
-
+              <Pencil size={13} strokeWidth={1.8} />
               <span>Edit</span>
             </button>
           )}
@@ -284,92 +278,33 @@ export default function TestimonialDetails({
           </h3>
 
           <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-            Customer details associated with this
-            testimonial.
+            Customer details associated with this testimonial.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* Customer Name */}
+          <InfoCard
+            label="Customer Name"
+            value={customerName}
+            icon={UserRound}
+          />
+
+          <InfoCard
+            label="Role"
+            value={customerRole || "Not specified"}
+            icon={MessageSquareQuote}
+          />
+
+          <InfoCard
+            label="Company"
+            value={customerCompany || "Not specified"}
+            icon={Crown}
+          />
 
           <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <UserRound
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Customer Name
-                </p>
-
-                <p className="mt-0.5 truncate text-sm font-semibold text-[#29231F]">
-                  {testimonial.customerName}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Customer Role */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <MessageSquareQuote
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Role
-                </p>
-
-                <p className="mt-0.5 truncate text-sm font-semibold text-[#29231F]">
-                  {testimonial.customerRole ||
-                    "Not specified"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Company */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Crown
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Company
-                </p>
-
-                <p className="mt-0.5 truncate text-sm font-semibold text-[#29231F]">
-                  {testimonial.customerCompany ||
-                    "Not specified"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Rating */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Star
-                  size={15}
-                  strokeWidth={1.7}
-                />
+                <Star size={15} strokeWidth={1.7} />
               </span>
 
               <div>
@@ -390,139 +325,35 @@ export default function TestimonialDetails({
             </div>
           </div>
 
-          {/* Status */}
+          <InfoCard
+            label="Status"
+            value={isActive ? "Active" : "Inactive"}
+            icon={isActive ? CheckCircle2 : XCircle}
+          />
 
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                {isActive ? (
-                  <CheckCircle2
-                    size={15}
-                    strokeWidth={1.7}
-                  />
-                ) : (
-                  <XCircle
-                    size={15}
-                    strokeWidth={1.7}
-                  />
-                )}
-              </span>
+          <InfoCard
+            label="Featured"
+            value={isFeatured ? "Featured" : "Not Featured"}
+            icon={Crown}
+          />
 
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Status
-                </p>
+          <InfoCard
+            label="Sort Order"
+            value={`#${sortOrder}`}
+            icon={Hash}
+          />
 
-                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                  {isActive
-                    ? "Active"
-                    : "Inactive"}
-                </p>
-              </div>
-            </div>
-          </div>
+          <InfoCard
+            label="Created"
+            value={formatDate(createdAt)}
+            icon={CalendarDays}
+          />
 
-          {/* Featured */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Crown
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Featured
-                </p>
-
-                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                  {isFeatured
-                    ? "Featured"
-                    : "Not Featured"}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Sort Order */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Hash
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Sort Order
-                </p>
-
-                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                  #{testimonial.sortOrder ?? 0}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Created Date */}
-
-          {testimonial.createdAt && (
-            <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                  <CalendarDays
-                    size={15}
-                    strokeWidth={1.7}
-                  />
-                </span>
-
-                <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                    Created
-                  </p>
-
-                  <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                    {formatDate(
-                      testimonial.createdAt,
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Updated Date */}
-
-          {testimonial.updatedAt && (
-            <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                  <CalendarDays
-                    size={15}
-                    strokeWidth={1.7}
-                  />
-                </span>
-
-                <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                    Updated
-                  </p>
-
-                  <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                    {formatDate(
-                      testimonial.updatedAt,
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          <InfoCard
+            label="Updated"
+            value={formatDate(updatedAt)}
+            icon={CalendarDays}
+          />
         </div>
       </section>
 
@@ -531,12 +362,11 @@ export default function TestimonialDetails({
       <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white p-5 sm:p-6">
         <div className="mb-5">
           <h3 className="text-sm font-semibold text-[#29231F]">
-            Rating
+            Rating Summary
           </h3>
 
           <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-            Customer rating submitted with this
-            testimonial.
+            Customer rating submitted with this testimonial.
           </p>
         </div>
 
@@ -569,8 +399,7 @@ export default function TestimonialDetails({
           </h3>
 
           <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-            Full customer feedback displayed on the
-            testimonial record.
+            Full customer feedback displayed on the testimonial record.
           </p>
         </div>
 
@@ -582,7 +411,7 @@ export default function TestimonialDetails({
               className="mt-0.5 shrink-0 text-[#A66A32]"
             />
 
-            <p className="text-xs leading-6 text-[#665B53]">
+            <p className="whitespace-pre-wrap text-xs leading-6 text-[#665B53]">
               {testimonial.message ||
                 "No testimonial message has been added."}
             </p>
@@ -599,8 +428,7 @@ export default function TestimonialDetails({
           </h3>
 
           <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-            Visibility and display settings for this
-            testimonial.
+            Visibility and display settings for this testimonial.
           </p>
         </div>
 
@@ -608,11 +436,7 @@ export default function TestimonialDetails({
           <SettingCard
             label="Published"
             enabled={isActive}
-            icon={
-              isActive
-                ? CheckCircle2
-                : XCircle
-            }
+            icon={isActive ? CheckCircle2 : XCircle}
           />
 
           <SettingCard
@@ -625,41 +449,54 @@ export default function TestimonialDetails({
 
       {/* ========================= Customer Image ========================= */}
 
-      {testimonial.customerImage && (
-        <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white p-5 sm:p-6">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-semibold text-[#29231F]">
-                Customer Image
-              </h3>
+      <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white p-5 sm:p-6">
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-[#29231F]">
+              Customer Image
+            </h3>
 
-              <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-                Profile image associated with this
-                testimonial.
-              </p>
-            </div>
-
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F8F5F0] px-2.5 py-1 text-[10px] font-semibold text-[#6B3E1E]">
-              <UserRound
-                size={11}
-                strokeWidth={1.8}
-              />
-
-              1 Image
-            </span>
+            <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
+              Profile image associated with this testimonial.
+            </p>
           </div>
 
+          {customerImage && (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F8F5F0] px-2.5 py-1 text-[10px] font-semibold text-[#6B3E1E]">
+              <UserRound size={11} strokeWidth={1.8} />
+              1 Image
+            </span>
+          )}
+        </div>
+
+        {customerImage ? (
           <div className="relative aspect-square w-full max-w-[220px] overflow-hidden rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0]">
             <Image
-              src={testimonial.customerImage}
-              alt={testimonial.customerName}
+              src={customerImage}
+              alt={customerName}
               fill
               sizes="220px"
               className="object-cover"
             />
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="flex min-h-[180px] max-w-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-[#6B3E1E]/15 bg-[#F8F5F0]/60">
+            <UserRound
+              size={34}
+              strokeWidth={1.3}
+              className="text-[#A0958C]"
+            />
+
+            <p className="mt-3 text-xs font-semibold text-[#665B53]">
+              No customer image
+            </p>
+
+            <p className="mt-1 text-[10px] text-[#A0958C]">
+              No profile image uploaded.
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* ========================= Record Information ========================= */}
 
@@ -670,59 +507,59 @@ export default function TestimonialDetails({
           </h3>
 
           <p className="mt-1 text-[10px] leading-5 text-[#8A7D72]">
-            Basic information about this testimonial
-            record.
+            Basic information about this testimonial record.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* Testimonial ID */}
+          <InfoCard
+            label="Testimonial ID"
+            value={`#${testimonial.id}`}
+            icon={Hash}
+          />
 
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Hash
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Testimonial ID
-                </p>
-
-                <p className="mt-0.5 truncate text-sm font-semibold text-[#29231F]">
-                  #{testimonial.id}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Sort Order */}
-
-          <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
-                <Hash
-                  size={15}
-                  strokeWidth={1.7}
-                />
-              </span>
-
-              <div>
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
-                  Display Order
-                </p>
-
-                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
-                  #{testimonial.sortOrder ?? 0}
-                </p>
-              </div>
-            </div>
-          </div>
+          <InfoCard
+            label="Display Order"
+            value={`#${sortOrder}`}
+            icon={Hash}
+          />
         </div>
       </section>
+    </div>
+  );
+}
+
+/* ========================= Info Card ========================= */
+
+function InfoCard({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon: ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+  }>;
+}) {
+  return (
+    <div className="rounded-xl bg-[#F8F5F0]/70 p-3.5">
+      <div className="flex items-center gap-2">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#6B3E1E]">
+          <Icon size={15} strokeWidth={1.7} />
+        </span>
+
+        <div className="min-w-0">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#A0958C]">
+            {label}
+          </p>
+
+          <p className="mt-0.5 truncate text-sm font-semibold text-[#29231F]">
+            {value}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -736,7 +573,7 @@ function SettingCard({
 }: {
   label: string;
   enabled: boolean;
-  icon: React.ComponentType<{
+  icon: ComponentType<{
     size?: number;
     strokeWidth?: number;
   }>;
@@ -752,15 +589,10 @@ function SettingCard({
       <div className="flex items-center gap-2">
         <span
           className={`flex h-8 w-8 items-center justify-center rounded-lg bg-white ${
-            enabled
-              ? "text-[#6B3E1E]"
-              : "text-[#A0958C]"
+            enabled ? "text-[#6B3E1E]" : "text-[#A0958C]"
           }`}
         >
-          <Icon
-            size={15}
-            strokeWidth={1.7}
-          />
+          <Icon size={15} strokeWidth={1.7} />
         </span>
 
         <div className="min-w-0">
@@ -770,14 +602,10 @@ function SettingCard({
 
           <p
             className={`mt-0.5 text-sm font-semibold ${
-              enabled
-                ? "text-[#6B3E1E]"
-                : "text-[#8A7D72]"
+              enabled ? "text-[#6B3E1E]" : "text-[#8A7D72]"
             }`}
           >
-            {enabled
-              ? "Enabled"
-              : "Disabled"}
+            {enabled ? "Enabled" : "Disabled"}
           </p>
         </div>
       </div>

@@ -1,10 +1,7 @@
+
 "use client";
 
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import AdminNavbar from "@/src/components/admin/AdminNavbar";
 
@@ -16,9 +13,7 @@ import TestimonialSearch, {
   TestimonialStatusFilter,
 } from "@/src/components/admin/testimonial/TestimonialSearch";
 
-import TestimonialTable, {
-  Testimonial,
-} from "@/src/components/admin/testimonial/TestimonialTable";
+import TestimonialTable from "@/src/components/admin/testimonial/TestimonialTable";
 
 import TestimonialPagination from "@/src/components/admin/testimonial/TestimonialPagination";
 
@@ -27,412 +22,108 @@ import TestimonialSkeleton from "@/src/components/admin/testimonial/TestimonialS
 import TestimonialModal from "@/src/components/admin/testimonial/TestimonialModal";
 
 import TestimonialDetails from "@/src/components/admin/testimonial/TestimonialDetails";
-
-import type { TestimonialFormData } from "@/src/components/admin/testimonial/TestimonialForm";
+import TestimonialDeleteModal from "@/src/components/admin/testimonial/TestimonialDeleteModal";
+import type { Testimonial } from "@/src/types/admin/testimonial.types";
+import type { TestimonialFormData } from "@/src/types/admin/testimonial.types";
+import type {
+  CreateTestimonialFormValues,
+  UpdateTestimonialFormValues,
+} from "@/src/validations/admin/testimonial.validation";
+import useTestimonial from "@/src/hooks/admin/useTestimonial";
 
 /* ========================= Constants ========================= */
 
 const ITEMS_PER_PAGE = 8;
 
-/* ========================= Demo Data ========================= */
-
-const INITIAL_TESTIMONIALS: Testimonial[] = [
-  {
-    id: 1,
-    customerName: "Riya Shah",
-    customerRole: "Home Decor Enthusiast",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "The quality and finishing of the products were amazing. MARVE made my shopping experience really special.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 1,
-    createdAt: "2026-09-10",
-    updatedAt: "2026-09-10",
-  },
-
-  {
-    id: 2,
-    customerName: "Aarav Mehta",
-    customerRole: "Interior Designer",
-    customerCompany: "Mehta Interiors",
-    customerImage: "",
-    message:
-      "I absolutely loved the collection. The products feel premium, look beautiful, and the overall shopping experience was smooth.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 2,
-    createdAt: "2026-09-11",
-    updatedAt: "2026-09-11",
-  },
-
-  {
-    id: 3,
-    customerName: "Neha Patel",
-    customerRole: "Homemaker",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "MARVE has a beautiful range of home and kitchen products. The quality was exactly what I expected from the pictures.",
-    rating: 4,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 3,
-    createdAt: "2026-09-12",
-    updatedAt: "2026-09-12",
-  },
-
-  {
-    id: 4,
-    customerName: "Kabir Desai",
-    customerRole: "Business Owner",
-    customerCompany: "Desai Living",
-    customerImage: "",
-    message:
-      "The packaging was neat and the product quality was excellent. Everything arrived safely and looked even better in person.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 4,
-    createdAt: "2026-09-13",
-    updatedAt: "2026-09-13",
-  },
-
-  {
-    id: 5,
-    customerName: "Maya Joshi",
-    customerRole: "Lifestyle Blogger",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "I really enjoyed shopping from MARVE. The collection is elegant and the products have a very premium feel.",
-    rating: 4,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 5,
-    createdAt: "2026-09-14",
-    updatedAt: "2026-09-14",
-  },
-
-  {
-    id: 6,
-    customerName: "Dhruv Shah",
-    customerRole: "Architect",
-    customerCompany: "Studio DS",
-    customerImage: "",
-    message:
-      "The minimal designs and finishing of the products are impressive. MARVE has a very thoughtful collection.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 6,
-    createdAt: "2026-09-15",
-    updatedAt: "2026-09-15",
-  },
-
-  {
-    id: 7,
-    customerName: "Ananya Mehta",
-    customerRole: "Content Creator",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "Beautiful products and great quality. I especially loved the home decor collection and would definitely shop again.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 7,
-    createdAt: "2026-09-16",
-    updatedAt: "2026-09-16",
-  },
-
-  {
-    id: 8,
-    customerName: "Yash Thakkar",
-    customerRole: "Entrepreneur",
-    customerCompany: "YT Ventures",
-    customerImage: "",
-    message:
-      "The ordering process was simple and the products were delivered in excellent condition. Very happy with my purchase.",
-    rating: 4,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 8,
-    createdAt: "2026-09-16",
-    updatedAt: "2026-09-16",
-  },
-
-  {
-    id: 9,
-    customerName: "Simran Patel",
-    customerRole: "Home Styling Consultant",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "The products have a lovely premium finish and fit beautifully into my home. The quality is definitely noticeable.",
-    rating: 5,
-    status: "INACTIVE",
-    isFeatured: false,
-    sortOrder: 9,
-    createdAt: "2026-09-17",
-    updatedAt: "2026-09-17",
-  },
-
-  {
-    id: 10,
-    customerName: "Kunal Shah",
-    customerRole: "Marketing Professional",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "Great experience overall. The product looked exactly like the website and the quality was really good.",
-    rating: 4,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 10,
-    createdAt: "2026-09-18",
-    updatedAt: "2026-09-18",
-  },
-
-  {
-    id: 11,
-    customerName: "Pooja Desai",
-    customerRole: "Interior Enthusiast",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "MARVE has such a clean and elegant collection. I loved the details and the products feel very well made.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 11,
-    createdAt: "2026-09-18",
-    updatedAt: "2026-09-18",
-  },
-
-  {
-    id: 12,
-    customerName: "Rahul Joshi",
-    customerRole: "Consultant",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "The product quality was good and delivery was smooth. I would definitely consider buying from MARVE again.",
-    rating: 3,
-    status: "ACTIVE",
-    isFeatured: false,
-    sortOrder: 12,
-    createdAt: "2026-09-19",
-    updatedAt: "2026-09-19",
-  },
-
-  {
-    id: 13,
-    customerName: "Isha Shah",
-    customerRole: "Fashion & Lifestyle Creator",
-    customerCompany: "",
-    customerImage: "",
-    message:
-      "The entire experience felt premium, from browsing the collection to receiving the product. Really impressed with MARVE.",
-    rating: 5,
-    status: "ACTIVE",
-    isFeatured: true,
-    sortOrder: 13,
-    createdAt: "2026-09-19",
-    updatedAt: "2026-09-19",
-  },
-];
-
 /* ========================= Page ========================= */
 
 export default function TestimonialsPage() {
-  /* ========================= State ========================= */
+  /* ========================= API Hook ========================= */
 
-  const [testimonials, setTestimonials] =
-    useState<Testimonial[]>(
-      INITIAL_TESTIMONIALS,
-    );
+const {
+  testimonials,
+  pagination,
+  isLoading,
+  isSubmitting,
+  isDeleting,
+  fetchTestimonials,
+  createTestimonial,
+  updateTestimonial,
+  updateTestimonialStatus,
+  updateTestimonialFeatured,
+  deleteTestimonial,
+} = useTestimonial();
 
-  const [search, setSearch] =
-    useState("");
+  /* ========================= Filters ========================= */
+
+  const [search, setSearch] = useState("");
 
   const [status, setStatus] =
-    useState<TestimonialStatusFilter>(
-      "ALL",
-    );
+    useState<TestimonialStatusFilter>("ALL");
 
   const [rating, setRating] =
-    useState<TestimonialRatingFilter>(
-      "ALL",
-    );
+    useState<TestimonialRatingFilter>("ALL");
 
   const [featured, setFeatured] =
-    useState<TestimonialFeaturedFilter>(
-      "ALL",
-    );
+    useState<TestimonialFeaturedFilter>("ALL");
 
-  const [currentPage, setCurrentPage] =
-    useState(1);
-
-  const [isLoading, setIsLoading] =
-    useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   /* ========================= Modal State ========================= */
 
-  const [
-    isTestimonialModalOpen,
-    setIsTestimonialModalOpen,
-  ] = useState(false);
+  const [isTestimonialModalOpen, setIsTestimonialModalOpen] =
+    useState(false);
 
-  const [
-    selectedTestimonial,
-    setSelectedTestimonial,
-  ] = useState<Testimonial | null>(
-    null,
-  );
+  const [selectedTestimonial, setSelectedTestimonial] =
+    useState<Testimonial | null>(null);
 
-  const [
-    detailsTestimonial,
-    setDetailsTestimonial,
-  ] = useState<Testimonial | null>(
-    null,
-  );
+  const [detailsTestimonial, setDetailsTestimonial] =
+    useState<Testimonial | null>(null);
+const [testimonialToDelete, setTestimonialToDelete] =
+  useState<Testimonial | null>(null);
+  /* ========================= Fetch Testimonials ========================= */
 
-  const [
-    isSubmitting,
-    setIsSubmitting,
-  ] = useState(false);
-
-  /* ========================= Filtering ========================= */
-
-  const filteredTestimonials = useMemo(() => {
-    const normalizedSearch =
-      search.trim().toLowerCase();
-
-    return testimonials.filter(
-      (testimonial) => {
-        /* ========================= Search ========================= */
-
-        const matchesSearch =
-          normalizedSearch.length === 0 ||
-          testimonial.customerName
-            .toLowerCase()
-            .includes(normalizedSearch) ||
-          testimonial.message
-            .toLowerCase()
-            .includes(normalizedSearch) ||
-          testimonial.customerRole
-            ?.toLowerCase()
-            .includes(normalizedSearch) ||
-          testimonial.customerCompany
-            ?.toLowerCase()
-            .includes(normalizedSearch);
-
-        /* ========================= Status ========================= */
-
-        const matchesStatus =
-          status === "ALL" ||
-          testimonial.status === status;
-
-        /* ========================= Rating ========================= */
-
-        const matchesRating =
-          rating === "ALL" ||
-          testimonial.rating ===
-            Number(rating);
-
-        /* ========================= Featured ========================= */
-
-        const matchesFeatured =
-          featured === "ALL" ||
-          (featured === "FEATURED" &&
-            testimonial.isFeatured) ||
-          (featured === "NOT_FEATURED" &&
-            !testimonial.isFeatured);
-
-        return (
-          matchesSearch &&
-          matchesStatus &&
-          matchesRating &&
-          matchesFeatured
-        );
-      },
-    );
+  const loadTestimonials = useCallback(() => {
+    return fetchTestimonials({
+      page: currentPage,
+      limit: ITEMS_PER_PAGE,
+      search: search.trim() || undefined,
+      status: status === "ALL" ? undefined : status,
+      rating: rating === "ALL" ? undefined : Number(rating),
+      featured:
+        featured === "ALL"
+          ? undefined
+          : featured === "FEATURED",
+    });
   }, [
-    testimonials,
+    fetchTestimonials,
+    currentPage,
     search,
     status,
     rating,
     featured,
   ]);
 
-  /* ========================= Pagination ========================= */
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(
-      filteredTestimonials.length /
-        ITEMS_PER_PAGE,
-    ),
-  );
-
-  const paginatedTestimonials =
-    useMemo(() => {
-      const startIndex =
-        (currentPage - 1) *
-        ITEMS_PER_PAGE;
-
-      return filteredTestimonials.slice(
-        startIndex,
-        startIndex + ITEMS_PER_PAGE,
-      );
-    }, [
-      filteredTestimonials,
-      currentPage,
-    ]);
-
-  /* ========================= Page Safety ========================= */
-
   useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [
-    currentPage,
-    totalPages,
-  ]);
+    loadTestimonials();
+  }, [loadTestimonials]);
 
-  /* ========================= Search ========================= */
+  /* ========================= Filter Handlers ========================= */
 
-  const handleSearchChange = (
-    value: string,
-  ) => {
+  const handleSearchChange = (value: string) => {
     setSearch(value);
     setCurrentPage(1);
   };
 
-  /* ========================= Status ========================= */
-
-  const handleStatusChange = (
-    value: TestimonialStatusFilter,
-  ) => {
+  const handleStatusChange = (value: TestimonialStatusFilter) => {
     setStatus(value);
     setCurrentPage(1);
   };
 
-  /* ========================= Rating ========================= */
-
-  const handleRatingChange = (
-    value: TestimonialRatingFilter,
-  ) => {
+  const handleRatingChange = (value: TestimonialRatingFilter) => {
     setRating(value);
     setCurrentPage(1);
   };
-
-  /* ========================= Featured ========================= */
 
   const handleFeaturedChange = (
     value: TestimonialFeaturedFilter,
@@ -440,8 +131,6 @@ export default function TestimonialsPage() {
     setFeatured(value);
     setCurrentPage(1);
   };
-
-  /* ========================= Reset Filters ========================= */
 
   const handleReset = () => {
     setSearch("");
@@ -460,17 +149,13 @@ export default function TestimonialsPage() {
 
   /* ========================= View ========================= */
 
-  const handleView = (
-    testimonial: Testimonial,
-  ) => {
+  const handleView = (testimonial: Testimonial) => {
     setDetailsTestimonial(testimonial);
   };
 
   /* ========================= Edit ========================= */
 
-  const handleEdit = (
-    testimonial: Testimonial,
-  ) => {
+  const handleEdit = (testimonial: Testimonial) => {
     setSelectedTestimonial(testimonial);
     setDetailsTestimonial(null);
     setIsTestimonialModalOpen(true);
@@ -478,237 +163,166 @@ export default function TestimonialsPage() {
 
   /* ========================= Delete ========================= */
 
-  const handleDelete = (
-    testimonial: Testimonial,
-  ) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete the testimonial from "${testimonial.customerName}"?`,
-    );
+/* ========================= Delete ========================= */
 
-    if (!confirmed) {
-      return;
-    }
+const handleDelete = (testimonial: Testimonial) => {
+  setTestimonialToDelete(testimonial);
+};
 
-    setTestimonials((previous) =>
-      previous.filter(
-        (item) => item.id !== testimonial.id,
-      ),
-    );
+/* ========================= Confirm Delete ========================= */
 
-    if (
-      detailsTestimonial?.id ===
-      testimonial.id
-    ) {
+const handleConfirmDelete = async () => {
+  if (!testimonialToDelete || isDeleting) return;
+
+  try {
+    await deleteTestimonial(testimonialToDelete.uuid);
+
+    if (detailsTestimonial?.uuid === testimonialToDelete.uuid) {
       setDetailsTestimonial(null);
     }
-  };
+
+    setTestimonialToDelete(null);
+
+    await loadTestimonials();
+  } catch (error) {
+    console.error("Testimonial delete failed:", error);
+  }
+};
+
+/* ========================= Close Delete Modal ========================= */
+
+const handleCloseDeleteModal = () => {
+  if (isDeleting) return;
+
+  setTestimonialToDelete(null);
+};
 
   /* ========================= Toggle Status ========================= */
 
-  const handleToggleStatus = (
+  const handleToggleStatus = async (
     testimonial: Testimonial,
   ) => {
-    setTestimonials((previous) =>
-      previous.map((item) =>
-        item.id === testimonial.id
-          ? {
-              ...item,
-              status:
-                item.status === "ACTIVE"
-                  ? "INACTIVE"
-                  : "ACTIVE",
-              updatedAt:
-                new Date()
-                  .toISOString()
-                  .split("T")[0],
-            }
-          : item,
-      ),
-    );
+    const nextStatus =
+      testimonial.status === "ACTIVE"
+        ? "INACTIVE"
+        : "ACTIVE";
+
+    await updateTestimonialStatus(testimonial.uuid, {
+      status: nextStatus,
+    });
+
+    await loadTestimonials();
 
     setDetailsTestimonial((previous) => {
-      if (
-        !previous ||
-        previous.id !== testimonial.id
-      ) {
+      if (previous?.uuid !== testimonial.uuid) {
         return previous;
       }
 
       return {
         ...previous,
-        status:
-          previous.status === "ACTIVE"
-            ? "INACTIVE"
-            : "ACTIVE",
+        status: nextStatus,
       };
     });
   };
 
   /* ========================= Toggle Featured ========================= */
 
-  const handleToggleFeatured = (
+  const handleToggleFeatured = async (
     testimonial: Testimonial,
   ) => {
-    setTestimonials((previous) =>
-      previous.map((item) =>
-        item.id === testimonial.id
-          ? {
-              ...item,
-              isFeatured:
-                !item.isFeatured,
-              updatedAt:
-                new Date()
-                  .toISOString()
-                  .split("T")[0],
-            }
-          : item,
-      ),
-    );
+    const currentFeatured =
+      testimonial.isFeatured ??
+      testimonial.is_featured ??
+      false;
+
+    const nextFeatured = !currentFeatured;
+
+    await updateTestimonialFeatured(testimonial.uuid, {
+      is_featured: nextFeatured,
+    });
+
+    await loadTestimonials();
 
     setDetailsTestimonial((previous) => {
-      if (
-        !previous ||
-        previous.id !== testimonial.id
-      ) {
+      if (previous?.uuid !== testimonial.uuid) {
         return previous;
       }
 
       return {
         ...previous,
-        isFeatured:
-          !previous.isFeatured,
+        isFeatured: nextFeatured,
+        is_featured: nextFeatured,
       };
     });
   };
 
   /* ========================= Submit ========================= */
 
-  const handleSubmit = async (
-    data: TestimonialFormData,
-  ) => {
-    setIsSubmitting(true);
+/* ========================= Submit ========================= */
 
-    /*
-     * API integration will be added here later.
-     * For now, simulate a small save delay.
-     */
-
-    await new Promise((resolve) =>
-      setTimeout(resolve, 500),
-    );
-
-    /* ========================= Edit ========================= */
-
+const handleSubmit = async (data: TestimonialFormData) => {
+  try {
     if (selectedTestimonial) {
-      setTestimonials((previous) =>
-        previous.map((testimonial) =>
-          testimonial.id ===
-          selectedTestimonial.id
-            ? {
-                ...testimonial,
+      // UPDATE PAYLOAD
+      const updatePayload: UpdateTestimonialFormValues = {
+        customer_name: data.customerName,
+        customer_role: data.customerRole,
+        customer_company: data.customerCompany,
+        message: data.message,
+        rating: Number(data.rating),
+        status: data.status,
+        is_featured: data.isFeatured,
+        sort_order: Number(data.sortOrder),
+        customer_image: data.customerImage,
+        remove_customer_image:
+          data.removeCustomerImage ?? false,
+      };
 
-                customerName:
-                  data.customerName,
-
-                customerRole:
-                  data.customerRole,
-
-                customerCompany:
-                  data.customerCompany,
-
-                customerImage:
-                  data.customerImage,
-
-                message: data.message,
-
-                rating: Number(
-                  data.rating,
-                ),
-
-                status: data.status,
-
-                isFeatured:
-                  data.isFeatured,
-
-                sortOrder: Number(
-                  data.sortOrder,
-                ),
-
-                updatedAt:
-                  new Date()
-                    .toISOString()
-                    .split("T")[0],
-              }
-            : testimonial,
-        ),
+      await updateTestimonial(
+        selectedTestimonial.uuid,
+        updatePayload,
       );
+    } else {
+      // CREATE PAYLOAD
+      const createPayload: CreateTestimonialFormValues = {
+        customer_name: data.customerName,
+        customer_role: data.customerRole,
+        customer_company: data.customerCompany,
+        message: data.message,
+        rating: Number(data.rating),
+        status: data.status,
+        is_featured: data.isFeatured,
+        sort_order: Number(data.sortOrder),
+        customer_image: data.customerImage,
+      };
+
+      await createTestimonial(createPayload);
     }
 
-    /* ========================= Add ========================= */
-
-    else {
-      const newTestimonial: Testimonial =
-        {
-          id: Date.now(),
-
-          customerName:
-            data.customerName,
-
-          customerRole:
-            data.customerRole,
-
-          customerCompany:
-            data.customerCompany,
-
-          customerImage:
-            data.customerImage,
-
-          message: data.message,
-
-          rating: Number(
-            data.rating,
-          ),
-
-          status: data.status,
-
-          isFeatured:
-            data.isFeatured,
-
-          sortOrder: Number(
-            data.sortOrder,
-          ),
-
-          createdAt:
-            new Date()
-              .toISOString()
-              .split("T")[0],
-
-          updatedAt:
-            new Date()
-              .toISOString()
-              .split("T")[0],
-        };
-
-      setTestimonials((previous) => [
-        ...previous,
-        newTestimonial,
-      ]);
-    }
-
-    /* ========================= Close ========================= */
-
-    setIsSubmitting(false);
     setIsTestimonialModalOpen(false);
     setSelectedTestimonial(null);
     setCurrentPage(1);
-  };
 
-  /* ========================= Close Testimonial Modal ========================= */
+    await fetchTestimonials({
+      page: 1,
+      limit: ITEMS_PER_PAGE,
+      search: search.trim() || undefined,
+      status: status === "ALL" ? undefined : status,
+      rating: rating === "ALL" ? undefined : Number(rating),
+      featured:
+        featured === "ALL"
+          ? undefined
+          : featured === "FEATURED",
+    });
+  } catch (error) {
+    console.error("Testimonial save failed:", error);
+  }
+};
+
+  /* ========================= Close Modal ========================= */
 
   const handleCloseModal = () => {
-    if (isSubmitting) {
-      return;
-    }
+    if (isSubmitting) return;
 
     setIsTestimonialModalOpen(false);
     setSelectedTestimonial(null);
@@ -723,14 +337,17 @@ export default function TestimonialsPage() {
   /* ========================= Refresh ========================= */
 
   const handleRefresh = async () => {
-    setIsLoading(true);
-
-    await new Promise((resolve) =>
-      setTimeout(resolve, 700),
-    );
-
-    setIsLoading(false);
+    await loadTestimonials();
   };
+
+  /* ========================= Pagination ========================= */
+
+const totalItems = pagination.count ?? 0;
+
+  const totalPages = Math.max(
+    1,
+    pagination.totalPages ?? 1,
+  );
 
   /* ========================= Render ========================= */
 
@@ -744,15 +361,12 @@ export default function TestimonialsPage() {
 
       <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
         <div className="mx-auto max-w-[1600px] space-y-5 lg:space-y-6">
+
           {/* ========================= Header ========================= */}
 
           <TestimonialHeader
-            totalTestimonials={
-              testimonials.length
-            }
-            onAdd={
-              handleAddTestimonial
-            }
+            totalTestimonials={totalItems}
+            onAdd={handleAddTestimonial}
             onRefresh={handleRefresh}
             isLoading={isLoading}
           />
@@ -764,90 +378,73 @@ export default function TestimonialsPage() {
             status={status}
             rating={rating}
             featured={featured}
-            onSearchChange={
-              handleSearchChange
-            }
-            onStatusChange={
-              handleStatusChange
-            }
-            onRatingChange={
-              handleRatingChange
-            }
-            onFeaturedChange={
-              handleFeaturedChange
-            }
+            onSearchChange={handleSearchChange}
+            onStatusChange={handleStatusChange}
+            onRatingChange={handleRatingChange}
+            onFeaturedChange={handleFeaturedChange}
             onReset={handleReset}
           />
 
           {/* ========================= Table ========================= */}
 
           {isLoading ? (
-            <TestimonialSkeleton
-              rows={ITEMS_PER_PAGE}
-            />
+            <TestimonialSkeleton rows={ITEMS_PER_PAGE} />
           ) : (
             <TestimonialTable
-              testimonials={
-                paginatedTestimonials
-              }
+              testimonials={testimonials}
               onView={handleView}
               onEdit={handleEdit}
               onDelete={handleDelete}
-              onToggleStatus={
-                handleToggleStatus
-              }
-              onToggleFeatured={
-                handleToggleFeatured
-              }
+              onToggleStatus={handleToggleStatus}
+              onToggleFeatured={handleToggleFeatured}
             />
           )}
 
           {/* ========================= Pagination ========================= */}
 
-          {!isLoading &&
-            filteredTestimonials.length >
-              0 && (
-              <TestimonialPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={
-                  filteredTestimonials.length
-                }
-                itemsPerPage={
-                  ITEMS_PER_PAGE
-                }
-                onPageChange={
-                  setCurrentPage
-                }
-              />
-            )}
+          {!isLoading && totalItems > 0 && (
+            <TestimonialPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={setCurrentPage}
+            />
+          )}
         </div>
       </div>
 
-      {/* ========================= Add / Edit Testimonial Modal ========================= */}
+      {/* ========================= Add / Edit Modal ========================= */}
 
       <TestimonialModal
-        isOpen={
-          isTestimonialModalOpen
-        }
-        testimonial={
-          selectedTestimonial
-        }
+        isOpen={isTestimonialModalOpen}
+        testimonial={selectedTestimonial}
         onClose={handleCloseModal}
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
       />
 
-      {/* ========================= Testimonial Details Modal ========================= */}
+{/* ========================= Delete Confirmation Modal ========================= */}
+
+<TestimonialDeleteModal
+  isOpen={!!testimonialToDelete}
+  customerName={
+    testimonialToDelete?.customerName ??
+    testimonialToDelete?.customer_name ??
+    "this customer"
+  }
+  isDeleting={isDeleting}
+  onClose={handleCloseDeleteModal}
+  onConfirm={handleConfirmDelete}
+/>
+
+      {/* ========================= Details Modal ========================= */}
 
       {detailsTestimonial && (
         <div
           className="fixed inset-0 z-[100] flex items-end justify-center bg-[#29231F]/45 p-0 backdrop-blur-[3px] sm:items-center sm:p-5"
           onMouseDown={(event) => {
-            if (
-              event.target ===
-              event.currentTarget
-            ) {
+            if (event.target === event.currentTarget) {
               handleCloseDetails();
             }
           }}
@@ -857,11 +454,9 @@ export default function TestimonialsPage() {
             aria-modal="true"
             aria-labelledby="testimonial-details-title"
             className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-[#F8F5F0] shadow-[0_20px_60px_rgba(41,35,31,0.18)] sm:max-h-[90vh] sm:rounded-2xl"
-            onMouseDown={(event) =>
-              event.stopPropagation()
-            }
+            onMouseDown={(event) => event.stopPropagation()}
           >
-            {/* ========================= Details Header ========================= */}
+            {/* Details Header */}
 
             <div className="flex shrink-0 items-center justify-between border-b border-[#6B3E1E]/10 bg-white px-5 py-4 sm:px-6">
               <div className="min-w-0">
@@ -873,44 +468,27 @@ export default function TestimonialsPage() {
                 </h2>
 
                 <p className="mt-0.5 text-[10px] text-[#8A7D72]">
-                  View customer feedback,
-                  rating, status, and
+                  View customer feedback, rating, status, and
                   display settings.
                 </p>
               </div>
 
-              {/* Close */}
-
               <button
                 type="button"
-                onClick={
-                  handleCloseDetails
-                }
+                onClick={handleCloseDetails}
                 aria-label="Close testimonial details"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8A7D72] transition-all duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
               >
-                <span className="text-lg leading-none">
-                  ×
-                </span>
+                <span className="text-lg leading-none">×</span>
               </button>
             </div>
 
-            {/* ========================= Details Content ========================= */}
+            {/* Details Content */}
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
               <TestimonialDetails
-                testimonial={
-                  detailsTestimonial
-                }
-                onEdit={(
-                  testimonial,
-                ) => {
-                  handleCloseDetails();
-
-                  handleEdit(
-                    testimonial,
-                  );
-                }}
+                testimonial={detailsTestimonial}
+                onEdit={handleEdit}
               />
             </div>
           </div>

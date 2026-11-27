@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+
+"use client";
 
 import AdminNavbar from "@/src/components/admin/AdminNavbar";
 
@@ -12,17 +13,51 @@ import AnalyticsProductPerformance from "@/src/components/admin/analytics/Analyt
 import AnalyticsCategoryPerformance from "@/src/components/admin/analytics/AnalyticsCategoryPerformance";
 import AnalyticsFulfillment from "@/src/components/admin/analytics/AnalyticsFulfillment";
 
-/* ========================= Metadata ========================= */
-
-export const metadata: Metadata = {
-  title: "Analytics | MARVE Admin",
-  description:
-    "Track sales, orders, customers, products and store performance from the MARVE admin analytics dashboard.",
-};
+import useAnalytics from "@/src/hooks/admin/useAnalytics";
 
 /* ========================= Page ========================= */
 
 export default function AnalyticsPage() {
+  const {
+    // Analytics Data
+    overview,
+    salesOverview,
+    ordersOverview,
+    customerInsights,
+    productPerformance,
+    categoryPerformance,
+    fulfillment,
+
+    // Date Filters
+    range,
+    startDate,
+    endDate,
+    salesPeriod,
+
+    // Loading States
+    isLoading,
+    isLoadingOverview,
+    isLoadingSales,
+    isLoadingOrders,
+    isLoadingCustomers,
+    isLoadingProducts,
+    isLoadingCategories,
+    isLoadingFulfillment,
+    isExporting,
+
+    // Filter Handlers
+    setStartDate,
+    setEndDate,
+    changeDateRange,
+    applyCustomDateRange,
+
+    // Sales Handler
+    changeSalesPeriod,
+
+    // Actions
+    exportAnalytics,
+  } = useAnalytics();
+
   return (
     <main className="min-h-screen bg-[#F8F5F0]">
       {/* ========================= Navbar ========================= */}
@@ -35,39 +70,77 @@ export default function AnalyticsPage() {
         <div className="mx-auto max-w-[1600px] space-y-5 lg:space-y-6">
           {/* Page Header */}
 
-          <AnalyticsHeader />
+          <AnalyticsHeader
+            range={range}
+            startDate={startDate}
+            endDate={endDate}
+            onExport={exportAnalytics}
+            isExporting={isExporting}
+          />
 
           {/* Date / Period Filters */}
 
-          <AnalyticsFilters />
+          <AnalyticsFilters
+            range={range}
+            startDate={startDate}
+            endDate={endDate}
+            onRangeChange={changeDateRange}
+            onStartDateChange={setStartDate}
+            onEndDateChange={setEndDate}
+            onApplyCustomDateRange={applyCustomDateRange}
+            isLoading={isLoading}
+          />
 
           {/* Key Metrics */}
 
-          <AnalyticsStats />
+          <AnalyticsStats
+            overview={overview}
+            isLoading={isLoadingOverview}
+          />
 
           {/* Sales */}
 
-          <AnalyticsSalesOverview />
+          <AnalyticsSalesOverview
+            salesOverview={salesOverview}
+            period={salesPeriod}
+            onPeriodChange={changeSalesPeriod}
+            isLoading={isLoadingSales}
+          />
 
           {/* Orders */}
 
-          <AnalyticsOrdersOverview />
+          <AnalyticsOrdersOverview
+            ordersOverview={ordersOverview}
+            isLoading={isLoadingOrders}
+          />
 
           {/* Customers */}
 
-          <AnalyticsCustomerInsights />
+          <AnalyticsCustomerInsights
+            customerInsights={customerInsights}
+            isLoading={isLoadingCustomers}
+          />
 
           {/* Product Performance */}
 
-          <AnalyticsProductPerformance />
+          <AnalyticsProductPerformance
+            productPerformance={productPerformance}
+            isLoading={isLoadingProducts}
+          />
 
           {/* Category Performance */}
 
-          <AnalyticsCategoryPerformance />
+          <AnalyticsCategoryPerformance
+            categoryPerformance={categoryPerformance}
+            isLoading={isLoadingCategories}
+          />
 
           {/* Fulfillment */}
 
-          <AnalyticsFulfillment />
+          <AnalyticsFulfillment
+            fulfillment={fulfillment}
+            isLoading={isLoadingFulfillment}
+          />
         </div>
       </div>
     </main>

@@ -1,12 +1,10 @@
+
 "use strict";
 
 const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
   class UserOtp extends Model {
-    /**
-     * Define associations here.
-     */
     static associate(models) {
       UserOtp.belongsTo(models.User, {
         foreignKey: "userId",
@@ -45,6 +43,15 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         validate: {
           isIn: [["PHONE", "EMAIL"]],
+        },
+      },
+
+      purpose: {
+        type: DataTypes.ENUM("LOGIN", "CONTACT_LINK"),
+        allowNull: false,
+        defaultValue: "LOGIN",
+        validate: {
+          isIn: [["LOGIN", "CONTACT_LINK"]],
         },
       },
 
@@ -100,7 +107,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         {
           name: "userotps_auth_lookup_index",
-          fields: ["identifier", "type", "verifiedAt"],
+          fields: ["identifier", "type", "purpose", "verifiedAt"],
         },
       ],
     }

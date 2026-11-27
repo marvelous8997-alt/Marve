@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -9,9 +10,10 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
+
 import { useEffect, useRef, useState } from "react";
 
-import type { Testimonial } from "@/src/components/admin/testimonial/TestimonialTable";
+import type { Testimonial } from "@/src/types/admin/testimonial.types";
 
 /* ========================= Props ========================= */
 
@@ -23,11 +25,11 @@ interface TestimonialActionMenuProps {
   onDelete?: (testimonial: Testimonial) => void;
 
   onToggleStatus?: (
-    testimonial: Testimonial,
+    testimonial: Testimonial
   ) => void;
 
   onToggleFeatured?: (
-    testimonial: Testimonial,
+    testimonial: Testimonial
   ) => void;
 }
 
@@ -45,11 +47,18 @@ export default function TestimonialActionMenu({
 
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const isActive =
-    testimonial.status === "ACTIVE";
+  // Support both API snake_case and frontend camelCase.
+  const isActive = testimonial.status === "ACTIVE";
 
   const isFeatured =
-    testimonial.isFeatured === true;
+    testimonial.isFeatured ??
+    testimonial.is_featured ??
+    false;
+
+  const customerName =
+    testimonial.customerName ??
+    testimonial.customer_name ??
+    "Customer";
 
   /* ========================= Outside Click ========================= */
 
@@ -57,13 +66,11 @@ export default function TestimonialActionMenu({
     if (!isOpen) return;
 
     const handleOutsideClick = (
-      event: MouseEvent,
+      event: MouseEvent
     ) => {
       if (
         menuRef.current &&
-        !menuRef.current.contains(
-          event.target as Node,
-        )
+        !menuRef.current.contains(event.target as Node)
       ) {
         setIsOpen(false);
       }
@@ -71,13 +78,13 @@ export default function TestimonialActionMenu({
 
     document.addEventListener(
       "mousedown",
-      handleOutsideClick,
+      handleOutsideClick
     );
 
     return () => {
       document.removeEventListener(
         "mousedown",
-        handleOutsideClick,
+        handleOutsideClick
       );
     };
   }, [isOpen]);
@@ -88,7 +95,7 @@ export default function TestimonialActionMenu({
     if (!isOpen) return;
 
     const handleEscape = (
-      event: KeyboardEvent,
+      event: KeyboardEvent
     ) => {
       if (event.key === "Escape") {
         setIsOpen(false);
@@ -97,13 +104,13 @@ export default function TestimonialActionMenu({
 
     document.addEventListener(
       "keydown",
-      handleEscape,
+      handleEscape
     );
 
     return () => {
       document.removeEventListener(
         "keydown",
-        handleEscape,
+        handleEscape
       );
     };
   }, [isOpen]);
@@ -111,9 +118,7 @@ export default function TestimonialActionMenu({
   /* ========================= Actions ========================= */
 
   const handleAction = (
-    callback?: (
-      testimonial: Testimonial,
-    ) => void,
+    callback?: (testimonial: Testimonial) => void
   ) => {
     setIsOpen(false);
     callback?.(testimonial);
@@ -130,12 +135,8 @@ export default function TestimonialActionMenu({
 
       <button
         type="button"
-        onClick={() =>
-          setIsOpen(
-            (previous) => !previous,
-          )
-        }
-        aria-label={`Actions for ${testimonial.customerName}`}
+        onClick={() => setIsOpen((previous) => !previous)}
+        aria-label={`Actions for ${customerName}`}
         aria-expanded={isOpen}
         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all duration-150 ${
           isOpen
@@ -153,13 +154,12 @@ export default function TestimonialActionMenu({
 
       {isOpen && (
         <div className="absolute right-0 top-full z-50 mt-2 w-[195px] overflow-hidden rounded-xl border border-[#6B3E1E]/10 bg-white p-1.5 shadow-[0_8px_24px_rgba(41,35,31,0.10)]">
-          {/* ========================= View ========================= */}
+
+          {/* View */}
 
           <button
             type="button"
-            onClick={() =>
-              handleAction(onView)
-            }
+            onClick={() => handleAction(onView)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#665B53] transition-colors duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
           >
             <Eye
@@ -171,13 +171,11 @@ export default function TestimonialActionMenu({
             <span>View Details</span>
           </button>
 
-          {/* ========================= Edit ========================= */}
+          {/* Edit */}
 
           <button
             type="button"
-            onClick={() =>
-              handleAction(onEdit)
-            }
+            onClick={() => handleAction(onEdit)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#665B53] transition-colors duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
           >
             <Pencil
@@ -189,29 +187,19 @@ export default function TestimonialActionMenu({
             <span>Edit Testimonial</span>
           </button>
 
-          {/* ========================= Divider ========================= */}
-
           <div className="my-1 border-t border-[#6B3E1E]/7" />
 
-          {/* ========================= Toggle Featured ========================= */}
+          {/* Toggle Featured */}
 
           <button
             type="button"
-            onClick={() =>
-              handleAction(
-                onToggleFeatured,
-              )
-            }
+            onClick={() => handleAction(onToggleFeatured)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#665B53] transition-colors duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
           >
             <Star
               size={15}
               strokeWidth={1.7}
-              fill={
-                isFeatured
-                  ? "currentColor"
-                  : "none"
-              }
+              fill={isFeatured ? "currentColor" : "none"}
               className="shrink-0 text-[#A66A32]"
             />
 
@@ -222,15 +210,11 @@ export default function TestimonialActionMenu({
             </span>
           </button>
 
-          {/* ========================= Toggle Status ========================= */}
+          {/* Toggle Status */}
 
           <button
             type="button"
-            onClick={() =>
-              handleAction(
-                onToggleStatus,
-              )
-            }
+            onClick={() => handleAction(onToggleStatus)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#665B53] transition-colors duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
           >
             {isActive ? (
@@ -248,23 +232,17 @@ export default function TestimonialActionMenu({
             )}
 
             <span>
-              {isActive
-                ? "Deactivate"
-                : "Activate"}
+              {isActive ? "Deactivate" : "Activate"}
             </span>
           </button>
 
-          {/* ========================= Divider ========================= */}
-
           <div className="my-1 border-t border-[#6B3E1E]/7" />
 
-          {/* ========================= Delete ========================= */}
+          {/* Delete */}
 
           <button
             type="button"
-            onClick={() =>
-              handleAction(onDelete)
-            }
+            onClick={() => handleAction(onDelete)}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-red-600 transition-colors duration-150 hover:bg-red-50"
           >
             <Trash2

@@ -35,6 +35,12 @@ module.exports = {
         type: Sequelize.ENUM("PHONE", "EMAIL"),
       },
 
+      purpose: {
+        type: Sequelize.ENUM("LOGIN", "CONTACT_LINK"),
+        allowNull: false,
+        defaultValue: "LOGIN",
+      },
+
       otpHash: {
         allowNull: false,
         type: Sequelize.STRING(255),

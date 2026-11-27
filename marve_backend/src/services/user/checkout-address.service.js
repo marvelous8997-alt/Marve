@@ -1,7 +1,10 @@
 
 "use strict";
 
-const { userCheckoutAddressRepository } = require("../../repositories");
+const {
+  userCheckoutAddressRepository,
+  userAuthRepository,
+} = require("../../repositories");
 const { sequelize } = require("../../database/models");
 const ApiError = require("../../utils/ApiError");
 const logger = require("../../utils/winston.util");
@@ -13,6 +16,34 @@ const validateAddressId = (id) => {
   }
 
   return Number(id);
+};
+
+// GET VERIFIED CONTACT DETAILS OF AUTHENTICATED USER
+const getVerifiedUserContacts = async (userId) => {
+  const user = await userAuthRepository.findUserById(userId);
+
+  if (!user) {
+    throw new ApiError(404, "User account not found.");
+  }
+
+  if (!user.phone || !user.isPhoneVerified) {
+    throw new ApiError(
+      403,
+      "Please verify your phone number before checkout."
+    );
+  }
+
+  if (!user.email || !user.isEmailVerified) {
+    throw new ApiError(
+      403,
+      "Please verify your email address before checkout."
+    );
+  }
+
+  return {
+    phone: user.phone,
+    email: user.email,
+  };
 };
 
 // NORMALIZE AND VALIDATE ADDRESS TYPE
@@ -31,16 +62,15 @@ const normalizeAddressType = (addressType) => {
 
 // VALIDATE CHECKOUT ADDRESS DATA
 const validateAddressData = (addressData, isUpdate = false) => {
-  const requiredFields = [
-    "fullName",
-    "phone",
-    "pincode",
-    "houseNumber",
-    "address",
-    "locality",
-    "city",
-    "state",
-  ];
+const requiredFields = [
+  "fullName",
+  "pincode",
+  "houseNumber",
+  "address",
+  "locality",
+  "city",
+  "state",
+];
 
   if (!isUpdate) {
     const missingFields = requiredFields.filter(
@@ -57,18 +87,16 @@ const validateAddressData = (addressData, isUpdate = false) => {
     }
   }
 
-  const stringFields = [
-    "fullName",
-    "phone",
-    "email",
-    "pincode",
-    "houseNumber",
-    "address",
-    "locality",
-    "landmark",
-    "city",
-    "state",
-  ];
+const stringFields = [
+  "fullName",
+  "pincode",
+  "houseNumber",
+  "address",
+  "locality",
+  "landmark",
+  "city",
+  "state",
+];
 
   for (const field of stringFields) {
     if (
@@ -80,18 +108,16 @@ const validateAddressData = (addressData, isUpdate = false) => {
     }
   }
 
-  const limits = {
-    fullName: 150,
-    phone: 20,
-    email: 191,
-    pincode: 10,
-    houseNumber: 150,
-    address: 255,
-    locality: 150,
-    landmark: 150,
-    city: 100,
-    state: 100,
-  };
+const limits = {
+  fullName: 150,
+  pincode: 10,
+  houseNumber: 150,
+  address: 255,
+  locality: 150,
+  landmark: 150,
+  city: 100,
+  state: 100,
+};
 
   for (const [field, maxLength] of Object.entries(limits)) {
     if (
@@ -107,22 +133,6 @@ const validateAddressData = (addressData, isUpdate = false) => {
     addressData.fullName.trim().length < 2
   ) {
     throw new ApiError(400, "Full name must contain at least 2 characters.");
-  }
-
-  if (addressData.phone !== undefined) {
-    const phone = addressData.phone.trim();
-
-    if (!/^\+?[0-9\s()-]{10,20}$/.test(phone)) {
-      throw new ApiError(400, "Please provide a valid phone number.");
-    }
-  }
-
-  if (addressData.email) {
-    const email = addressData.email.trim();
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new ApiError(400, "Please provide a valid email address.");
-    }
   }
 
   if (addressData.pincode !== undefined) {
@@ -157,22 +167,20 @@ const validateAddressData = (addressData, isUpdate = false) => {
 
 // BUILD ADDRESS PAYLOAD
 const buildAddressPayload = (addressData, isUpdate = false) => {
-  const allowedFields = [
-    "fullName",
-    "phone",
-    "email",
-    "pincode",
-    "houseNumber",
-    "address",
-    "locality",
-    "landmark",
-    "city",
-    "state",
-    "addressType",
-    "isDefault",
-    "latitude",
-    "longitude",
-  ];
+const allowedFields = [
+  "fullName",
+  "pincode",
+  "houseNumber",
+  "address",
+  "locality",
+  "landmark",
+  "city",
+  "state",
+  "addressType",
+  "isDefault",
+  "latitude",
+  "longitude",
+];
 
   const payload = {};
 
@@ -182,26 +190,21 @@ const buildAddressPayload = (addressData, isUpdate = false) => {
     }
   }
 
-  const trimFields = [
-    "fullName",
-    "phone",
-    "pincode",
-    "houseNumber",
-    "address",
-    "locality",
-    "city",
-    "state",
-    "landmark",
-  ];
+const trimFields = [
+  "fullName",
+  "pincode",
+  "houseNumber",
+  "address",
+  "locality",
+  "city",
+  "state",
+  "landmark",
+];
 
   for (const field of trimFields) {
     if (typeof payload[field] === "string") {
       payload[field] = payload[field].trim();
     }
-  }
-
-  if (Object.prototype.hasOwnProperty.call(payload, "email")) {
-    payload.email = payload.email?.trim().toLowerCase() || null;
   }
 
   if (Object.prototype.hasOwnProperty.call(payload, "addressType")) {
@@ -229,10 +232,17 @@ const createCheckoutAddress = async (userId, addressData) => {
       throw new ApiError(401, "Authenticated user is required.");
     }
 
-    validateAddressData(addressData);
+validateAddressData(addressData);
 
-    const payload = buildAddressPayload(addressData);
-    payload.userId = Number(userId);
+const verifiedContacts = await getVerifiedUserContacts(
+  Number(userId)
+);
+
+const payload = buildAddressPayload(addressData);
+
+payload.userId = Number(userId);
+payload.phone = verifiedContacts.phone;
+payload.email = verifiedContacts.email;
 
     const transaction = await sequelize.transaction();
 
@@ -257,7 +267,9 @@ const createCheckoutAddress = async (userId, addressData) => {
 
       return checkoutAddress.toJSON();
     } catch (error) {
-      await transaction.rollback();
+      if (!transaction.finished) {
+  await transaction.rollback();
+}
       throw error;
     }
   } catch (error) {
@@ -320,9 +332,17 @@ const updateCheckoutAddress = async (id, userId, addressData) => {
       throw new ApiError(401, "Authenticated user is required.");
     }
 
-    validateAddressData(addressData, true);
+validateAddressData(addressData, true);
 
-    const payload = buildAddressPayload(addressData, true);
+const verifiedContacts = await getVerifiedUserContacts(
+  Number(userId)
+);
+
+const payload = buildAddressPayload(addressData, true);
+
+// Always use verified profile contacts.
+payload.phone = verifiedContacts.phone;
+payload.email = verifiedContacts.email;
 
     if (Object.keys(payload).length === 0) {
       throw new ApiError(400, "No valid address fields provided.");
@@ -369,7 +389,9 @@ const updateCheckoutAddress = async (id, userId, addressData) => {
 
       return updatedAddress.toJSON();
     } catch (error) {
-      await transaction.rollback();
+      if (!transaction.finished) {
+  await transaction.rollback();
+}
       throw error;
     }
   } catch (error) {
@@ -459,7 +481,9 @@ const setDefaultCheckoutAddress = async (id, userId) => {
 
       return updatedAddress.toJSON();
     } catch (error) {
-      await transaction.rollback();
+      if (!transaction.finished) {
+  await transaction.rollback();
+}
       throw error;
     }
   } catch (error) {

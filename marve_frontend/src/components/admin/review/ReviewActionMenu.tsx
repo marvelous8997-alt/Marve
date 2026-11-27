@@ -9,17 +9,17 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import type { ProductReview } from "@/src/components/admin/review/ReviewTable";
+import type { AdminReview } from "@/src/types/admin/review.types";
 
 /* ========================= Props ========================= */
 
 interface ReviewActionMenuProps {
-  review: ProductReview;
+  review: AdminReview;
 
-  onView?: (review: ProductReview) => void;
-  onApprove?: (review: ProductReview) => void;
-  onHide?: (review: ProductReview) => void;
-  onDelete?: (review: ProductReview) => void;
+  onView?: (review: AdminReview) => void;
+  onApprove?: (review: AdminReview) => void;
+  onHide?: (review: AdminReview) => void;
+  onDelete?: (review: AdminReview) => void;
 }
 
 /* ========================= Component ========================= */
@@ -95,12 +95,12 @@ export default function ReviewActionMenu({
 
   /* ========================= Actions ========================= */
 
-  const handleAction = (
-    callback?: (review: ProductReview) => void,
-  ) => {
-    setIsOpen(false);
-    callback?.(review);
-  };
+const handleAction = (
+  callback?: (review: AdminReview) => void
+) => {
+  setIsOpen(false);
+  callback?.(review);
+};
 
   const isPending =
     review.status === "PENDING";
@@ -237,33 +237,6 @@ export default function ReviewActionMenu({
                 />
 
                 <span>Hide Review</span>
-              </button>
-            </>
-          )}
-
-          {/* ========================= Hidden Actions ========================= */}
-
-          {isHidden && (
-            <>
-              <div className="my-1 border-t border-[#6B3E1E]/7" />
-
-              {/* Approve / Show */}
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() =>
-                  handleAction(onApprove)
-                }
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-medium text-[#665B53] transition-colors duration-150 hover:bg-[#F8F5F0] hover:text-[#6B3E1E]"
-              >
-                <CheckCircle2
-                  size={15}
-                  strokeWidth={1.7}
-                  className="shrink-0 text-[#6B3E1E]"
-                />
-
-                <span>Show Review</span>
               </button>
             </>
           )}

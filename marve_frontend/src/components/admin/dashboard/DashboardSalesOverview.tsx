@@ -1,65 +1,41 @@
+
 "use client";
 
-import { useState } from "react";
 import {
   CalendarDays,
-  ChevronDown,
   TrendingUp,
 } from "lucide-react";
 
+import type {
+  DashboardPeriod,
+  SalesOverview,
+} from "@/src/types/admin/dashboard.types";
+
+/* ========================= Props ========================= */
+
+interface DashboardSalesOverviewProps {
+  salesOverview: SalesOverview | null;
+  period: DashboardPeriod;
+  isLoading?: boolean;
+  onPeriodChange: (period: DashboardPeriod) => void;
+}
+
 /* ========================= Types ========================= */
 
-type SalesPeriod = "7D" | "30D" | "90D" | "1Y";
-
-interface SalesData {
+interface SalesChartPoint {
   label: string;
   sales: number;
   orders: number;
+  x: number;
+  y: number;
 }
 
-/* ========================= Data ========================= */
+/* ========================= Constants ========================= */
 
-const SALES_DATA: Record<SalesPeriod, SalesData[]> = {
-  "7D": [
-    { label: "Mon", sales: 18500, orders: 42 },
-    { label: "Tue", sales: 22400, orders: 51 },
-    { label: "Wed", sales: 19800, orders: 46 },
-    { label: "Thu", sales: 27600, orders: 63 },
-    { label: "Fri", sales: 24200, orders: 57 },
-    { label: "Sat", sales: 31800, orders: 74 },
-    { label: "Sun", sales: 28400, orders: 68 },
-  ],
-
-  "30D": [
-    { label: "Week 1", sales: 58200, orders: 142 },
-    { label: "Week 2", sales: 72400, orders: 168 },
-    { label: "Week 3", sales: 64800, orders: 154 },
-    { label: "Week 4", sales: 84600, orders: 198 },
-  ],
-
-  "90D": [
-    { label: "Jul", sales: 184500, orders: 438 },
-    { label: "Aug", sales: 218700, orders: 512 },
-    { label: "Sep", sales: 248560, orders: 584 },
-  ],
-
-  "1Y": [
-    { label: "Oct", sales: 142000, orders: 338 },
-    { label: "Nov", sales: 158500, orders: 372 },
-    { label: "Dec", sales: 192400, orders: 445 },
-    { label: "Jan", sales: 176800, orders: 418 },
-    { label: "Feb", sales: 188600, orders: 436 },
-    { label: "Mar", sales: 201500, orders: 468 },
-    { label: "Apr", sales: 194200, orders: 451 },
-    { label: "May", sales: 216800, orders: 492 },
-    { label: "Jun", sales: 228400, orders: 528 },
-    { label: "Jul", sales: 184500, orders: 438 },
-    { label: "Aug", sales: 218700, orders: 512 },
-    { label: "Sep", sales: 248560, orders: 584 },
-  ],
-};
-
-const PERIODS: { label: string; value: SalesPeriod }[] = [
+const PERIODS: {
+  label: string;
+  value: DashboardPeriod;
+}[] = [
   { label: "7 Days", value: "7D" },
   { label: "30 Days", value: "30D" },
   { label: "90 Days", value: "90D" },
@@ -68,7 +44,13 @@ const PERIODS: { label: string; value: SalesPeriod }[] = [
 
 /* ========================= Helpers ========================= */
 
-function formatCurrency(value: number) {
+function getSafeNumber(value: unknown): number {
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : 0;
+}
+
+function formatCurrency(value: number): string {
   if (value >= 100000) {
     return `₹${(value / 100000).toFixed(1)}L`;
   }
@@ -80,35 +62,65 @@ function formatCurrency(value: number) {
   return `₹${value}`;
 }
 
-function formatFullCurrency(value: number) {
-  return `₹${value.toLocaleString("en-IN")}`;
+function formatFullCurrency(value: number): string {
+  return `₹${value.toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  })}`;
+}
+
+function getPeriodLabel(period: DashboardPeriod): string {
+  switch (period) {
+    case "7D":
+      return "Last 7 days";
+
+    case "30D":
+      return "Last 30 days";
+
+    case "90D":
+      return "Last 90 days";
+
+    case "1Y":
+      return "Last 12 months";
+
+    default:
+      return "Sales performance";
+  }
 }
 
 /* ========================= Component ========================= */
 
-export default function DashboardSalesOverview() {
-  const [period, setPeriod] = useState<SalesPeriod>("30D");
+export default function DashboardSalesOverview({
+  salesOverview,
+  period,
+  isLoading = false,
+  onPeriodChange,
+}: DashboardSalesOverviewProps) {
+  /* ========================= API Data ========================= */
 
-  const data = SALES_DATA[period];
+  const chartData = Array.isArray(salesOverview?.chartData)
+    ? salesOverview.chartData
+    : [];
 
-  const maxSales = Math.max(...data.map((item) => item.sales));
-
-  const totalSales = data.reduce(
-    (total, item) => total + item.sales,
-    0,
+  const totalSales = getSafeNumber(
+    salesOverview?.totalSales
   );
 
-  const totalOrders = data.reduce(
-    (total, item) => total + item.orders,
-    0,
+  const totalOrders = getSafeNumber(
+    salesOverview?.totalOrders
   );
 
-  const averageOrderValue =
-    totalOrders > 0
-      ? Math.round(totalSales / totalOrders)
-      : 0;
+  const averageOrderValue = getSafeNumber(
+    salesOverview?.averageOrderValue
+  );
 
-  /* ========================= Chart ========================= */
+  const maxSales = Math.max(
+    0,
+    ...chartData.map((item) =>
+      getSafeNumber(item.totalSales)
+    )
+  );
+
+  /* ========================= Chart Dimensions ========================= */
 
   const chartWidth = 800;
   const chartHeight = 280;
@@ -119,24 +131,36 @@ export default function DashboardSalesOverview() {
 
   const chartRange = chartBottom - chartTop;
 
-  const points = data.map((item, index) => {
-    const x =
-      data.length === 1
-        ? chartWidth / 2
-        : chartLeft +
-          (index / (data.length - 1)) *
-            (chartRight - chartLeft);
+  /* ========================= Chart Points ========================= */
 
-    const y =
-      chartBottom -
-      (item.sales / maxSales) * chartRange;
+  const points: SalesChartPoint[] = chartData.map(
+    (item, index) => {
+      const x =
+        chartData.length === 1
+          ? chartWidth / 2
+          : chartLeft +
+            (index / (chartData.length - 1)) *
+              (chartRight - chartLeft);
 
-    return {
-      ...item,
-      x,
-      y,
-    };
-  });
+      const sales = getSafeNumber(item.totalSales);
+
+      const y =
+        maxSales > 0
+          ? chartBottom -
+            (sales / maxSales) * chartRange
+          : chartBottom;
+
+      return {
+        label: item.label,
+        sales,
+        orders: getSafeNumber(item.totalOrders),
+        x,
+        y,
+      };
+    }
+  );
+
+  /* ========================= Chart Paths ========================= */
 
   const linePath = points
     .map((point, index) => {
@@ -153,12 +177,17 @@ export default function DashboardSalesOverview() {
     })
     .join(" ");
 
-  const areaPath = `
-    ${linePath}
-    L ${points[points.length - 1].x} ${chartBottom}
-    L ${points[0].x} ${chartBottom}
-    Z
-  `;
+  const areaPath =
+    points.length > 0
+      ? `
+        ${linePath}
+        L ${points[points.length - 1].x} ${chartBottom}
+        L ${points[0].x} ${chartBottom}
+        Z
+      `
+      : "";
+
+  /* ========================= Component ========================= */
 
   return (
     <section className="rounded-2xl border border-[#6B3E1E]/10 bg-white shadow-[0_8px_30px_rgba(41,35,31,0.04)]">
@@ -186,7 +215,7 @@ export default function DashboardSalesOverview() {
 
         {/* Period Selector */}
 
-        <div className="flex items-center gap-2 self-start rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0] p-1">
+        <div className="flex flex-wrap items-center gap-2 self-start rounded-xl border border-[#6B3E1E]/10 bg-[#F8F5F0] p-1">
           {PERIODS.map((item) => {
             const active = period === item.value;
 
@@ -194,8 +223,9 @@ export default function DashboardSalesOverview() {
               <button
                 key={item.value}
                 type="button"
-                onClick={() => setPeriod(item.value)}
-                className={`rounded-lg px-3 py-1.5 text-[11px] font-medium transition-all duration-200 ${
+                disabled={isLoading}
+                onClick={() => onPeriodChange(item.value)}
+                className={`rounded-lg px-3 py-1.5 text-[11px] font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
                   active
                     ? "bg-white text-[#6B3E1E] shadow-sm"
                     : "text-[#8A7D72] hover:text-[#6B3E1E]"
@@ -211,15 +241,23 @@ export default function DashboardSalesOverview() {
       {/* ========================= Summary ========================= */}
 
       <div className="grid grid-cols-1 divide-y divide-[#6B3E1E]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {/* Total Sales */}
+
         <div className="p-5 sm:px-6">
           <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#A0958C]">
             Total Sales
           </p>
 
           <p className="mt-1.5 text-xl font-semibold text-[#29231F]">
-            {formatFullCurrency(totalSales)}
+            {isLoading ? (
+              <span className="inline-block h-7 w-32 animate-pulse rounded-md bg-[#F8F5F0]" />
+            ) : (
+              formatFullCurrency(totalSales)
+            )}
           </p>
         </div>
+
+        {/* Total Orders */}
 
         <div className="p-5 sm:px-6">
           <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#A0958C]">
@@ -227,9 +265,15 @@ export default function DashboardSalesOverview() {
           </p>
 
           <p className="mt-1.5 text-xl font-semibold text-[#29231F]">
-            {totalOrders.toLocaleString("en-IN")}
+            {isLoading ? (
+              <span className="inline-block h-7 w-20 animate-pulse rounded-md bg-[#F8F5F0]" />
+            ) : (
+              totalOrders.toLocaleString("en-IN")
+            )}
           </p>
         </div>
+
+        {/* Average Order Value */}
 
         <div className="p-5 sm:px-6">
           <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#A0958C]">
@@ -237,7 +281,11 @@ export default function DashboardSalesOverview() {
           </p>
 
           <p className="mt-1.5 text-xl font-semibold text-[#29231F]">
-            {formatFullCurrency(averageOrderValue)}
+            {isLoading ? (
+              <span className="inline-block h-7 w-28 animate-pulse rounded-md bg-[#F8F5F0]" />
+            ) : (
+              formatFullCurrency(averageOrderValue)
+            )}
           </p>
         </div>
       </div>
@@ -263,13 +311,7 @@ export default function DashboardSalesOverview() {
             />
 
             <span>
-              {period === "7D"
-                ? "Last 7 days"
-                : period === "30D"
-                  ? "Last 30 days"
-                  : period === "90D"
-                    ? "Last 90 days"
-                    : "Last 12 months"}
+              {getPeriodLabel(period)}
             </span>
           </div>
         </div>
@@ -277,92 +319,128 @@ export default function DashboardSalesOverview() {
         {/* Responsive Chart */}
 
         <div className="w-full overflow-hidden">
-          <svg
-            viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-            className="h-auto min-h-[220px] w-full"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label="Sales overview chart"
-          >
-            {/* Horizontal Grid */}
+          {isLoading ? (
+            <div className="flex h-[220px] w-full animate-pulse items-end gap-3 px-4 pb-8">
+              {[35, 55, 42, 75, 60, 90, 68].map(
+                (height, index) => (
+                  <div
+                    key={index}
+                    className="flex-1 rounded-t-md bg-[#F8F5F0]"
+                    style={{
+                      height: `${height}%`,
+                    }}
+                  />
+                )
+              )}
+            </div>
+          ) : points.length === 0 ? (
+            <div className="flex min-h-[220px] flex-col items-center justify-center gap-2">
+              <TrendingUp
+                size={28}
+                strokeWidth={1.5}
+                className="text-[#C5B9AD]"
+              />
 
-            {[0, 1, 2, 3, 4].map((line) => {
-              const y =
-                chartTop +
-                (line / 4) *
-                  (chartBottom - chartTop);
+              <p className="text-sm font-medium text-[#8A7D72]">
+                No sales data available
+              </p>
 
-              return (
-                <line
-                  key={line}
-                  x1={chartLeft}
-                  x2={chartRight}
-                  y1={y}
-                  y2={y}
-                  stroke="#6B3E1E"
-                  strokeOpacity="0.08"
-                  strokeWidth="1"
-                  strokeDasharray="4 6"
-                />
-              );
-            })}
+              <p className="text-xs text-[#A0958C]">
+                Sales data will appear here once available.
+              </p>
+            </div>
+          ) : (
+            <svg
+              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+              className="h-auto min-h-[220px] w-full"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Sales overview chart"
+            >
+              {/* Horizontal Grid */}
 
-            {/* Area */}
+              {[0, 1, 2, 3, 4].map((line) => {
+                const y =
+                  chartTop +
+                  (line / 4) *
+                    (chartBottom - chartTop);
 
-            <path
-              d={areaPath}
-              fill="#C98A50"
-              fillOpacity="0.08"
-            />
+                return (
+                  <line
+                    key={line}
+                    x1={chartLeft}
+                    x2={chartRight}
+                    y1={y}
+                    y2={y}
+                    stroke="#6B3E1E"
+                    strokeOpacity="0.08"
+                    strokeWidth="1"
+                    strokeDasharray="4 6"
+                  />
+                );
+              })}
 
-            {/* Main Line */}
+              {/* Area */}
 
-            <path
-              d={linePath}
-              fill="none"
-              stroke="#6B3E1E"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Data Points */}
-
-            {points.map((point) => (
-              <g key={point.label}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="6"
-                  fill="white"
-                  stroke="#6B3E1E"
-                  strokeWidth="2.5"
-                />
-
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="2.5"
+              {points.length > 1 && (
+                <path
+                  d={areaPath}
                   fill="#C98A50"
+                  fillOpacity="0.08"
                 />
-              </g>
-            ))}
+              )}
 
-            {/* X Axis Labels */}
+              {/* Main Line */}
 
-            {points.map((point) => (
-              <text
-                key={`label-${point.label}`}
-                x={point.x}
-                y="263"
-                textAnchor="middle"
-                fontSize="10"
-                fill="#A0958C"
-              >
-                {point.label}
-              </text>
-            ))}
-          </svg>
+              {points.length > 1 && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#6B3E1E"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+
+              {/* Data Points */}
+
+              {points.map((point, index) => (
+                <g key={`${point.label}-${index}`}>
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="6"
+                    fill="white"
+                    stroke="#6B3E1E"
+                    strokeWidth="2.5"
+                  />
+
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="2.5"
+                    fill="#C98A50"
+                  />
+                </g>
+              ))}
+
+              {/* X Axis Labels */}
+
+              {points.map((point, index) => (
+                <text
+                  key={`label-${point.label}-${index}`}
+                  x={point.x}
+                  y="263"
+                  textAnchor="middle"
+                  fontSize="10"
+                  fill="#A0958C"
+                >
+                  {point.label}
+                </text>
+              ))}
+            </svg>
+          )}
         </div>
 
         {/* Bottom Hint */}
@@ -374,7 +452,9 @@ export default function DashboardSalesOverview() {
 
           <span className="text-[10px] font-medium text-[#6B3E1E]">
             Peak:{" "}
-            {formatCurrency(maxSales)}
+            {isLoading
+              ? "Loading..."
+              : formatCurrency(maxSales)}
           </span>
         </div>
       </div>

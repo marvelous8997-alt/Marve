@@ -67,26 +67,30 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
 
-      email: {
-        type: DataTypes.STRING(191),
-        allowNull: true,
-        validate: {
-          isEmail(value) {
-            if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-              throw new Error("Please provide a valid email address.");
-            }
-          },
-          len: [5, 191],
-        },
-        set(value) {
-          this.setDataValue(
-            "email",
-            typeof value === "string" && value.trim()
-              ? value.trim().toLowerCase()
-              : null
-          );
-        },
-      },
+email: {
+  type: DataTypes.STRING(191),
+  allowNull: false,
+  validate: {
+    notEmpty: true,
+    isEmail(value) {
+      if (
+        !value ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+      ) {
+        throw new Error("Please provide a valid email address.");
+      }
+    },
+    len: [5, 191],
+  },
+  set(value) {
+    this.setDataValue(
+      "email",
+      typeof value === "string" && value.trim()
+        ? value.trim().toLowerCase()
+        : null
+    );
+  },
+},
 
       pincode: {
         type: DataTypes.STRING(10),

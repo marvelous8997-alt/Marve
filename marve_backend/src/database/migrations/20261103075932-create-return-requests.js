@@ -199,15 +199,9 @@ module.exports = {
     );
   },
 
+
   async down(queryInterface) {
     await queryInterface.dropTable("return_requests");
-
-    await queryInterface.sequelize.query(
-      'DROP TYPE IF EXISTS "enum_return_requests_reason";'
-    );
-
-    await queryInterface.sequelize.query(
-      'DROP TYPE IF EXISTS "enum_return_requests_status";'
-    );
   },
+
 };

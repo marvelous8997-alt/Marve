@@ -20,7 +20,7 @@ export interface CheckoutAddress {
 
   fullName: string;
   phone: string;
-  email: string | null;
+  email: string;
 
   pincode: string;
   houseNumber: string;
@@ -47,8 +47,6 @@ export interface CheckoutAddress {
 
 export interface CreateCheckoutAddressRequest {
   fullName: string;
-  phone: string;
-  email?: string | null;
 
   pincode: string;
   houseNumber: string;
@@ -72,8 +70,6 @@ export interface CreateCheckoutAddressRequest {
 
 export interface UpdateCheckoutAddressRequest {
   fullName?: string;
-  phone?: string;
-  email?: string | null;
 
   pincode?: string;
   houseNumber?: string;

@@ -1,85 +1,54 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
 
 import {
-  ArrowDownRight,
   ArrowUpRight,
   CircleDollarSign,
   ShoppingCart,
 } from "lucide-react";
 
-/* ========================= Types ========================= */
+import type {
+  AnalyticsSalesOverview as AnalyticsSalesOverviewType,
+  AnalyticsSalesPeriod,
+} from "@/src/types/admin/analytics.types";
 
-type Period = "7D" | "30D" | "90D" | "1Y";
+/* =========================================================
+   TYPES
+========================================================= */
 
-interface SalesPoint {
+interface AnalyticsSalesOverviewProps {
+  salesOverview: AnalyticsSalesOverviewType | null;
+  period: AnalyticsSalesPeriod;
+  onPeriodChange: (period: AnalyticsSalesPeriod) => void;
+  isLoading?: boolean;
+}
+
+interface ChartPoint {
   label: string;
   revenue: number;
   orders: number;
+  x: number;
+  y: number;
 }
 
-interface PeriodData {
-  revenue: SalesPoint[];
-  orders: SalesPoint[];
-}
+/* =========================================================
+   CONSTANTS
+========================================================= */
 
-/* ========================= Data ========================= */
+const PERIODS: AnalyticsSalesPeriod[] = [
+  "7D",
+  "30D",
+  "90D",
+  "1Y",
+];
 
-const SALES_DATA: Record<Period, SalesPoint[]> = {
-  "7D": [
-    { label: "Mon", revenue: 18200, orders: 82 },
-    { label: "Tue", revenue: 21400, orders: 96 },
-    { label: "Wed", revenue: 19800, orders: 89 },
-    { label: "Thu", revenue: 24600, orders: 108 },
-    { label: "Fri", revenue: 27800, orders: 124 },
-    { label: "Sat", revenue: 32100, orders: 142 },
-    { label: "Sun", revenue: 29600, orders: 131 },
-  ],
+/* =========================================================
+   HELPERS
+========================================================= */
 
-  "30D": [
-    { label: "1", revenue: 21800, orders: 94 },
-    { label: "5", revenue: 28400, orders: 121 },
-    { label: "10", revenue: 24600, orders: 108 },
-    { label: "15", revenue: 36200, orders: 156 },
-    { label: "20", revenue: 31800, orders: 139 },
-    { label: "25", revenue: 42800, orders: 184 },
-    { label: "30", revenue: 48600, orders: 207 },
-  ],
-
-  "90D": [
-    { label: "Jan", revenue: 182000, orders: 842 },
-    { label: "Feb", revenue: 214000, orders: 968 },
-    { label: "Mar", revenue: 246000, orders: 1104 },
-    { label: "Apr", revenue: 228000, orders: 1028 },
-    { label: "May", revenue: 286000, orders: 1264 },
-    { label: "Jun", revenue: 318000, orders: 1428 },
-    { label: "Jul", revenue: 352000, orders: 1586 },
-    { label: "Aug", revenue: 386000, orders: 1724 },
-    { label: "Sep", revenue: 428000, orders: 1896 },
-  ],
-
-  "1Y": [
-    { label: "Jan", revenue: 182000, orders: 842 },
-    { label: "Feb", revenue: 194000, orders: 886 },
-    { label: "Mar", revenue: 218000, orders: 972 },
-    { label: "Apr", revenue: 228000, orders: 1028 },
-    { label: "May", revenue: 246000, orders: 1108 },
-    { label: "Jun", revenue: 268000, orders: 1216 },
-    { label: "Jul", revenue: 292000, orders: 1324 },
-    { label: "Aug", revenue: 318000, orders: 1442 },
-    { label: "Sep", revenue: 342000, orders: 1528 },
-    { label: "Oct", revenue: 364000, orders: 1628 },
-    { label: "Nov", revenue: 398000, orders: 1774 },
-    { label: "Dec", revenue: 428000, orders: 1896 },
-  ],
-};
-
-const PERIODS: Period[] = ["7D", "30D", "90D", "1Y"];
-
-/* ========================= Helpers ========================= */
-
-function formatCurrency(value: number) {
+function formatCurrency(value: number): string {
   if (value >= 100000) {
     return `₹${(value / 100000).toFixed(1)}L`;
   }
@@ -91,43 +60,63 @@ function formatCurrency(value: number) {
   return `₹${value.toLocaleString("en-IN")}`;
 }
 
-function formatFullCurrency(value: number) {
-  return `₹${value.toLocaleString("en-IN")}`;
+function formatFullCurrency(value: number): string {
+  return `₹${value.toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}`;
 }
 
-/* ========================= Component ========================= */
+function formatNumber(value: number): string {
+  return value.toLocaleString("en-IN");
+}
 
-export default function AnalyticsSalesOverview() {
-  const [period, setPeriod] = useState<Period>("30D");
-  const [activePoint, setActivePoint] =
-    useState<number | null>(null);
+function getValidNumber(value: unknown): number {
+  const parsed = Number(value);
 
-  const data = SALES_DATA[period];
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
+export default function AnalyticsSalesOverview({
+  salesOverview,
+  period,
+  onPeriodChange,
+  isLoading = false,
+}: AnalyticsSalesOverviewProps) {
+  const [activePoint, setActivePoint] = useState<number | null>(
+    null
+  );
+
+  const data = useMemo(() => {
+    return (salesOverview?.chartData ?? []).map((point) => ({
+      label: point.label,
+      revenue: getValidNumber(point.revenue),
+      orders: getValidNumber(point.orders),
+    }));
+  }, [salesOverview]);
 
   const metrics = useMemo(() => {
-    const totalRevenue = data.reduce(
-      (sum, point) => sum + point.revenue,
-      0,
-    );
-
-    const totalOrders = data.reduce(
-      (sum, point) => sum + point.orders,
-      0,
-    );
-
-    const averageOrderValue =
-      totalOrders > 0
-        ? Math.round(totalRevenue / totalOrders)
-        : 0;
-
     return {
-      totalRevenue,
-      totalOrders,
-      averageOrderValue,
-    };
-  }, [data]);
+      totalRevenue: getValidNumber(
+        salesOverview?.totalRevenue
+      ),
 
-  /* ========================= Chart ========================= */
+      totalOrders: getValidNumber(
+        salesOverview?.totalOrders
+      ),
+
+      averageOrderValue: getValidNumber(
+        salesOverview?.averageOrderValue
+      ),
+    };
+  }, [salesOverview]);
+
+  /* =========================================================
+     CHART CONFIGURATION
+  ========================================================= */
 
   const chartWidth = 900;
   const chartHeight = 330;
@@ -150,25 +139,30 @@ export default function AnalyticsSalesOverview() {
     chartPadding.bottom;
 
   const maxRevenue =
-    Math.max(...data.map((point) => point.revenue)) * 1.15;
+    Math.max(
+      ...data.map((point) => point.revenue),
+      0
+    ) * 1.15 || 1;
 
-  const points = data.map((point, index) => {
-    const x =
-      chartPadding.left +
-      (index / Math.max(data.length - 1, 1)) *
-        innerWidth;
+  const points: ChartPoint[] = data.map(
+    (point, index) => {
+      const x =
+        chartPadding.left +
+        (index / Math.max(data.length - 1, 1)) *
+          innerWidth;
 
-    const y =
-      chartPadding.top +
-      innerHeight -
-      (point.revenue / maxRevenue) * innerHeight;
+      const y =
+        chartPadding.top +
+        innerHeight -
+        (point.revenue / maxRevenue) * innerHeight;
 
-    return {
-      ...point,
-      x,
-      y,
-    };
-  });
+      return {
+        ...point,
+        x,
+        y,
+      };
+    }
+  );
 
   const linePath = points
     .map((point, index) => {
@@ -176,23 +170,32 @@ export default function AnalyticsSalesOverview() {
     })
     .join(" ");
 
-  const areaPath = `
-    ${linePath}
-    L ${points[points.length - 1].x} ${
-      chartPadding.top + innerHeight
-    }
-    L ${points[0].x} ${
-      chartPadding.top + innerHeight
-    }
-    Z
-  `;
+  const areaPath =
+    points.length > 0
+      ? `
+        ${linePath}
+        L ${points[points.length - 1].x} ${
+          chartPadding.top + innerHeight
+        }
+        L ${points[0].x} ${
+          chartPadding.top + innerHeight
+        }
+        Z
+      `
+      : "";
 
   const yAxisValues = [0, 25, 50, 75, 100].map(
     (percentage) => ({
       percentage,
       value: (maxRevenue * percentage) / 100,
-    }),
+    })
   );
+
+  const selectedPoint =
+    activePoint !== null ? data[activePoint] : null;
+
+  const selectedChartPoint =
+    activePoint !== null ? points[activePoint] : null;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-white shadow-[0_4px_18px_rgba(41,35,31,0.035)]">
@@ -223,10 +226,11 @@ export default function AnalyticsSalesOverview() {
                   key={item}
                   type="button"
                   onClick={() => {
-                    setPeriod(item);
                     setActivePoint(null);
+                    onPeriodChange(item);
                   }}
-                  className={`flex-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all duration-200 sm:flex-none ${
+                  disabled={isLoading}
+                  className={`flex-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none ${
                     active
                       ? "bg-white text-[#6B3E1E] shadow-sm"
                       : "text-[#8A7D72] hover:text-[#6B3E1E]"
@@ -257,18 +261,13 @@ export default function AnalyticsSalesOverview() {
                 Revenue
               </p>
 
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <p className="text-sm font-semibold text-[#29231F]">
-                  {formatFullCurrency(
-                    metrics.totalRevenue,
-                  )}
+              {isLoading ? (
+                <div className="mt-2 h-5 w-24 animate-pulse rounded bg-white" />
+              ) : (
+                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
+                  {formatFullCurrency(metrics.totalRevenue)}
                 </p>
-
-                <span className="flex items-center text-[9px] font-semibold text-[#6B3E1E]">
-                  <ArrowUpRight size={10} />
-                  14.8%
-                </span>
-              </div>
+              )}
             </div>
           </div>
 
@@ -287,18 +286,13 @@ export default function AnalyticsSalesOverview() {
                 Orders
               </p>
 
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <p className="text-sm font-semibold text-[#29231F]">
-                  {metrics.totalOrders.toLocaleString(
-                    "en-IN",
-                  )}
+              {isLoading ? (
+                <div className="mt-2 h-5 w-20 animate-pulse rounded bg-white" />
+              ) : (
+                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
+                  {formatNumber(metrics.totalOrders)}
                 </p>
-
-                <span className="flex items-center text-[9px] font-semibold text-[#6B3E1E]">
-                  <ArrowUpRight size={10} />
-                  8.4%
-                </span>
-              </div>
+              )}
             </div>
           </div>
 
@@ -316,18 +310,13 @@ export default function AnalyticsSalesOverview() {
                 Average Order Value
               </p>
 
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <p className="text-sm font-semibold text-[#29231F]">
-                  {formatFullCurrency(
-                    metrics.averageOrderValue,
-                  )}
+              {isLoading ? (
+                <div className="mt-2 h-5 w-24 animate-pulse rounded bg-white" />
+              ) : (
+                <p className="mt-0.5 text-sm font-semibold text-[#29231F]">
+                  {formatFullCurrency(metrics.averageOrderValue)}
                 </p>
-
-                <span className="flex items-center text-[9px] font-semibold text-[#6B3E1E]">
-                  <ArrowUpRight size={10} />
-                  5.2%
-                </span>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -357,16 +346,14 @@ export default function AnalyticsSalesOverview() {
             </div>
           </div>
 
-          {activePoint !== null && data[activePoint] && (
+          {selectedPoint && (
             <div className="hidden text-right sm:block">
               <p className="text-[9px] text-[#A0958C]">
-                {data[activePoint].label}
+                {selectedPoint.label}
               </p>
 
               <p className="text-xs font-semibold text-[#29231F]">
-                {formatFullCurrency(
-                  data[activePoint].revenue,
-                )}
+                {formatFullCurrency(selectedPoint.revenue)}
               </p>
             </div>
           )}
@@ -376,156 +363,159 @@ export default function AnalyticsSalesOverview() {
 
         <div className="w-full overflow-x-auto scrollbar-hide">
           <div className="min-w-[600px]">
-            <svg
-              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              className="h-auto w-full overflow-visible"
-              role="img"
-              aria-label="Sales revenue chart"
-            >
-              {/* Grid */}
+            {isLoading ? (
+              <div className="flex h-[330px] items-center justify-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#6B3E1E]/20 border-t-[#6B3E1E]" />
+              </div>
+            ) : data.length === 0 ? (
+              <div className="flex h-[330px] items-center justify-center rounded-xl bg-[#F8F5F0]/50">
+                <p className="text-xs text-[#8A7D72]">
+                  No sales data available for this period.
+                </p>
+              </div>
+            ) : (
+              <svg
+                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                className="h-auto w-full overflow-visible"
+                role="img"
+                aria-label="Sales revenue chart"
+              >
+                {/* Grid */}
 
-              {yAxisValues.map((item) => {
-                const y =
-                  chartPadding.top +
-                  innerHeight -
-                  (item.percentage / 100) *
-                    innerHeight;
+                {yAxisValues.map((item) => {
+                  const y =
+                    chartPadding.top +
+                    innerHeight -
+                    (item.percentage / 100) * innerHeight;
 
-                return (
-                  <g key={item.percentage}>
-                    <line
-                      x1={chartPadding.left}
-                      x2={
-                        chartWidth -
-                        chartPadding.right
-                      }
-                      y1={y}
-                      y2={y}
-                      stroke="#6B3E1E"
-                      strokeOpacity="0.08"
-                      strokeDasharray="4 5"
-                    />
-
-                    <text
-                      x={chartPadding.left - 10}
-                      y={y + 3}
-                      textAnchor="end"
-                      fontSize="10"
-                      fill="#A0958C"
-                    >
-                      {formatCurrency(item.value)}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Area */}
-
-              <path
-                d={areaPath}
-                fill="#6B3E1E"
-                fillOpacity="0.07"
-              />
-
-              {/* Main Line */}
-
-              <path
-                d={linePath}
-                fill="none"
-                stroke="#6B3E1E"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-
-              {/* Points */}
-
-              {points.map((point, index) => {
-                const active =
-                  activePoint === index;
-
-                return (
-                  <g key={`${point.label}-${index}`}>
-                    {/* Hover area */}
-
-                    <rect
-                      x={point.x - 30}
-                      y={chartPadding.top}
-                      width="60"
-                      height={innerHeight}
-                      fill="transparent"
-                      onMouseEnter={() =>
-                        setActivePoint(index)
-                      }
-                      onMouseLeave={() =>
-                        setActivePoint(null)
-                      }
-                      className="cursor-pointer"
-                    />
-
-                    {/* Active background */}
-
-                    {active && (
+                  return (
+                    <g key={item.percentage}>
                       <line
-                        x1={point.x}
-                        x2={point.x}
-                        y1={chartPadding.top}
-                        y2={
-                          chartPadding.top +
-                          innerHeight
-                        }
+                        x1={chartPadding.left}
+                        x2={chartWidth - chartPadding.right}
+                        y1={y}
+                        y2={y}
                         stroke="#6B3E1E"
-                        strokeOpacity="0.12"
-                        strokeDasharray="3 4"
+                        strokeOpacity="0.08"
+                        strokeDasharray="4 5"
                       />
-                    )}
 
-                    {/* Point */}
+                      <text
+                        x={chartPadding.left - 10}
+                        y={y + 3}
+                        textAnchor="end"
+                        fontSize="10"
+                        fill="#A0958C"
+                      >
+                        {formatCurrency(item.value)}
+                      </text>
+                    </g>
+                  );
+                })}
 
-                    <circle
-                      cx={point.x}
-                      cy={point.y}
-                      r={active ? 5 : 3.5}
-                      fill="white"
-                      stroke="#6B3E1E"
-                      strokeWidth={active ? 2.5 : 2}
-                      className="transition-all duration-150"
-                    />
+                {/* Area */}
 
-                    {/* X Label */}
+                <path
+                  d={areaPath}
+                  fill="#6B3E1E"
+                  fillOpacity="0.07"
+                />
 
-                    <text
-                      x={point.x}
-                      y={
-                        chartPadding.top +
-                        innerHeight +
-                        25
-                      }
-                      textAnchor="middle"
-                      fontSize="10"
-                      fill="#A0958C"
-                    >
-                      {point.label}
-                    </text>
-                  </g>
-                );
-              })}
+                {/* Main Line */}
 
-              {/* Tooltip */}
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#6B3E1E"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
 
-              {activePoint !== null &&
-                data[activePoint] && (
+                {/* Points */}
+
+                {points.map((point, index) => {
+                  const active = activePoint === index;
+
+                  return (
+                    <g key={`${point.label}-${index}`}>
+                      {/* Hover area */}
+
+                      <rect
+                        x={point.x - 30}
+                        y={chartPadding.top}
+                        width="60"
+                        height={innerHeight}
+                        fill="transparent"
+                        onMouseEnter={() =>
+                          setActivePoint(index)
+                        }
+                        onMouseLeave={() =>
+                          setActivePoint(null)
+                        }
+                        onFocus={() =>
+                          setActivePoint(index)
+                        }
+                        onBlur={() =>
+                          setActivePoint(null)
+                        }
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${point.label}: ${formatFullCurrency(point.revenue)}, ${point.orders} orders`}
+                        className="cursor-pointer"
+                      />
+
+                      {/* Active background */}
+
+                      {active && (
+                        <line
+                          x1={point.x}
+                          x2={point.x}
+                          y1={chartPadding.top}
+                          y2={chartPadding.top + innerHeight}
+                          stroke="#6B3E1E"
+                          strokeOpacity="0.12"
+                          strokeDasharray="3 4"
+                        />
+                      )}
+
+                      {/* Point */}
+
+                      <circle
+                        cx={point.x}
+                        cy={point.y}
+                        r={active ? 5 : 3.5}
+                        fill="white"
+                        stroke="#6B3E1E"
+                        strokeWidth={active ? 2.5 : 2}
+                        className="transition-all duration-150"
+                      />
+
+                      {/* X Label */}
+
+                      <text
+                        x={point.x}
+                        y={chartPadding.top + innerHeight + 25}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fill="#A0958C"
+                      >
+                        {point.label}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Tooltip */}
+
+                {selectedPoint && selectedChartPoint && (
                   <g
                     transform={`translate(${Math.min(
-                      Math.max(
-                        points[activePoint].x -
-                          65,
-                        8,
-                      ),
-                      chartWidth - 138,
+                      Math.max(selectedChartPoint.x - 65, 8),
+                      chartWidth - 138
                     )}, ${Math.max(
-                      points[activePoint].y - 72,
-                      8,
+                      selectedChartPoint.y - 72,
+                      8
                     )})`}
                   >
                     <rect
@@ -541,7 +531,7 @@ export default function AnalyticsSalesOverview() {
                       fontSize="9"
                       fill="#CFC5BC"
                     >
-                      {data[activePoint].label}
+                      {selectedPoint.label}
                     </text>
 
                     <text
@@ -551,9 +541,7 @@ export default function AnalyticsSalesOverview() {
                       fontWeight="600"
                       fill="white"
                     >
-                      {formatFullCurrency(
-                        data[activePoint].revenue,
-                      )}
+                      {formatFullCurrency(selectedPoint.revenue)}
                     </text>
 
                     <text
@@ -562,11 +550,12 @@ export default function AnalyticsSalesOverview() {
                       fontSize="8"
                       fill="#CFC5BC"
                     >
-                      {data[activePoint].orders} orders
+                      {formatNumber(selectedPoint.orders)} orders
                     </text>
                   </g>
                 )}
-            </svg>
+              </svg>
+            )}
           </div>
         </div>
 
@@ -581,13 +570,12 @@ export default function AnalyticsSalesOverview() {
             />
 
             <p className="text-[11px] text-[#665B53]">
-              Revenue is trending upward compared with the
-              previous period.
+              Revenue and order performance for the selected period.
             </p>
           </div>
 
           <span className="text-[10px] font-semibold text-[#6B3E1E]">
-            +14.8% growth
+            {period} Performance
           </span>
         </div>
       </div>
