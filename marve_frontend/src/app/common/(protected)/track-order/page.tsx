@@ -1,3 +1,6 @@
+
+import { Suspense } from "react";
+
 import Navbar from "@/src/components/common/Navbar";
 import Footer from "@/src/components/common/Footer";
 import TrackOrderHero from "@/src/components/common/track-order/TrackOrderHero";
@@ -10,7 +13,10 @@ export default function TrackOrderPage() {
 
       <main className="min-h-screen">
         <TrackOrderHero />
-        <TrackOrderForm />
+
+        <Suspense fallback={<div className="min-h-[300px]" />}>
+          <TrackOrderForm />
+        </Suspense>
       </main>
 
       <Footer />

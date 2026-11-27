@@ -193,20 +193,18 @@ export default function MyAddresses() {
     };
 
     if (editingAddress) {
-      const payload: UpdateCheckoutAddressRequest = {
-        fullName: cleanedData.fullName,
-        phone: cleanedData.phone,
-        email: cleanedData.email || null,
-        pincode: cleanedData.pincode,
-        houseNumber: cleanedData.houseNumber,
-        address: cleanedData.address,
-        locality: cleanedData.locality,
-        landmark: cleanedData.landmark || null,
-        city: cleanedData.city,
-        state: cleanedData.state,
-        addressType: cleanedData.addressType,
-        isDefault: cleanedData.isDefault,
-      };
+const payload: UpdateCheckoutAddressRequest = {
+  fullName: cleanedData.fullName,
+  pincode: cleanedData.pincode,
+  houseNumber: cleanedData.houseNumber,
+  address: cleanedData.address,
+  locality: cleanedData.locality,
+  landmark: cleanedData.landmark || null,
+  city: cleanedData.city,
+  state: cleanedData.state,
+  addressType: cleanedData.addressType,
+  isDefault: cleanedData.isDefault,
+};
 
       const result = await updateCheckoutAddress(
         editingAddress.id,
@@ -220,11 +218,18 @@ export default function MyAddresses() {
       return;
     }
 
-    const payload: CreateCheckoutAddressRequest = {
-      ...cleanedData,
-      email: cleanedData.email || null,
-      landmark: cleanedData.landmark || null,
-    };
+const payload: CreateCheckoutAddressRequest = {
+  fullName: cleanedData.fullName,
+  pincode: cleanedData.pincode,
+  houseNumber: cleanedData.houseNumber,
+  address: cleanedData.address,
+  locality: cleanedData.locality,
+  landmark: cleanedData.landmark || null,
+  city: cleanedData.city,
+  state: cleanedData.state,
+  addressType: cleanedData.addressType,
+  isDefault: cleanedData.isDefault,
+};
 
     const result = await createCheckoutAddress(payload);
 

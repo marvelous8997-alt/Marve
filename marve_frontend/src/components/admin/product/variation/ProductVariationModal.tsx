@@ -146,10 +146,19 @@ export default function ProductVariationModal({
 
         {/* FORM CONTENT */}
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
-          <ProductVariationBulkForm
+<ProductVariationBulkForm
   product={product}
   onSubmit={async (data) => {
-    await onSubmit?.(data);
+    const productId = Number(data.product_id);
+
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
+      return;
+    }
+
+    await onSubmit?.({
+      ...data,
+      product_id: productId,
+    });
   }}
   onCancel={onClose}
   isSubmitting={isSubmitting}
