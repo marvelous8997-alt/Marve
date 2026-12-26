@@ -220,6 +220,7 @@ const payload: UpdateCheckoutAddressRequest = {
 
 const payload: CreateCheckoutAddressRequest = {
   fullName: cleanedData.fullName,
+    phone: cleanedData.phone,
   pincode: cleanedData.pincode,
   houseNumber: cleanedData.houseNumber,
   address: cleanedData.address,
