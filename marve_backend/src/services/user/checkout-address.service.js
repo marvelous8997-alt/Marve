@@ -26,12 +26,12 @@ const getVerifiedUserContacts = async (userId) => {
     throw new ApiError(404, "User account not found.");
   }
 
-  if (!user.phone || !user.isPhoneVerified) {
-    throw new ApiError(
-      403,
-      "Please verify your phone number before checkout."
-    );
-  }
+  // if (!user.phone || !user.isPhoneVerified) {
+  //   throw new ApiError(
+  //     403,
+  //     "Please verify your phone number before checkout."
+  //   );
+  // }
 
   if (!user.email || !user.isEmailVerified) {
     throw new ApiError(
@@ -64,6 +64,7 @@ const normalizeAddressType = (addressType) => {
 const validateAddressData = (addressData, isUpdate = false) => {
 const requiredFields = [
   "fullName",
+  "phone",
   "pincode",
   "houseNumber",
   "address",
@@ -86,6 +87,17 @@ const requiredFields = [
       );
     }
   }
+
+  if (addressData.phone !== undefined) {
+  const phone = addressData.phone.trim();
+
+  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+    throw new ApiError(
+      400,
+      "Please provide a valid 10-digit mobile number."
+    );
+  }
+}
 
 const stringFields = [
   "fullName",
@@ -110,6 +122,7 @@ const stringFields = [
 
 const limits = {
   fullName: 150,
+  phone: 10,
   pincode: 10,
   houseNumber: 150,
   address: 255,
@@ -169,6 +182,7 @@ const limits = {
 const buildAddressPayload = (addressData, isUpdate = false) => {
 const allowedFields = [
   "fullName",
+  "phone",
   "pincode",
   "houseNumber",
   "address",
@@ -192,6 +206,7 @@ const allowedFields = [
 
 const trimFields = [
   "fullName",
+  "phone",
   "pincode",
   "houseNumber",
   "address",
@@ -234,6 +249,16 @@ const createCheckoutAddress = async (userId, addressData) => {
 
 validateAddressData(addressData);
 
+// const verifiedContacts = await getVerifiedUserContacts(
+//   Number(userId)
+// );
+
+// const payload = buildAddressPayload(addressData);
+
+// payload.userId = Number(userId);
+// payload.phone = verifiedContacts.phone;
+// payload.email = verifiedContacts.email;
+
 const verifiedContacts = await getVerifiedUserContacts(
   Number(userId)
 );
@@ -241,7 +266,7 @@ const verifiedContacts = await getVerifiedUserContacts(
 const payload = buildAddressPayload(addressData);
 
 payload.userId = Number(userId);
-payload.phone = verifiedContacts.phone;
+payload.phone = addressData.phone.trim();
 payload.email = verifiedContacts.email;
 
     const transaction = await sequelize.transaction();
@@ -334,14 +359,26 @@ const updateCheckoutAddress = async (id, userId, addressData) => {
 
 validateAddressData(addressData, true);
 
+// const verifiedContacts = await getVerifiedUserContacts(
+//   Number(userId)
+// );
+
+// const payload = buildAddressPayload(addressData, true);
+
+// // Always use verified profile contacts.
+// payload.phone = verifiedContacts.phone;
+// payload.email = verifiedContacts.email;
+
 const verifiedContacts = await getVerifiedUserContacts(
   Number(userId)
 );
 
 const payload = buildAddressPayload(addressData, true);
 
-// Always use verified profile contacts.
-payload.phone = verifiedContacts.phone;
+if (addressData.phone !== undefined) {
+  payload.phone = addressData.phone.trim();
+}
+
 payload.email = verifiedContacts.email;
 
     if (Object.keys(payload).length === 0) {

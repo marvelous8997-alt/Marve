@@ -547,7 +547,11 @@ const total = Number(
     variation?.variation_attributes ??
     [];
 
-  const variationSku = variation?.sku ?? item.sku;
+  const variationName = variation?.name;
+
+  const variationSku =
+    variation?.sku ??
+    item.sku;
 
   return (
                 <div
@@ -579,47 +583,57 @@ const total = Number(
                     )}
                   </div>
 
-                  {/* Product Info */}
-
-{/* Product Info */}
-
 <div className="min-w-0 flex-1">
   <p className="truncate text-xs font-semibold text-[#29231F]">
     {item.productName}
   </p>
 
-  {variationSku && (
-    <p className="mt-0.5 text-[9px] text-[#A0958C]">
-      SKU: {variationSku}
+  {variationName && (
+    <p className="mt-1 text-[10px] font-medium text-[#8A7D72]">
+      Variation: {variationName}
     </p>
   )}
 
-  {/* Variation Attributes */}
+  {variationSku && (
+    <p className="mt-1 text-[9px] text-[#A0958C]">
+      Variation SKU: {variationSku}
+    </p>
+  )}
 
   {attributes.length > 0 && (
     <div className="mt-1.5 flex flex-wrap gap-1.5">
-      {attributes.map((attribute, attributeIndex) => (
-        <span
-          key={
-            attribute.id ??
-            attribute.uuid ??
-            `${attribute.name}-${attributeIndex}`
-          }
-          className="rounded-md bg-[#F8F5F0] px-2 py-1 text-[9px] font-medium text-[#6B3E1E]"
-        >
-          {attribute.attributeName ??
-            attribute.attribute_name ??
-            attribute.name}
-          :{" "}
-          {attribute.attributeValue ??
-            attribute.attribute_value ??
-            attribute.value}
-        </span>
-      ))}
+      {attributes.map((attribute, attributeIndex) => {
+        const name =
+          attribute.attributeName ??
+          attribute.attribute_name ??
+          attribute.name;
+
+        const value =
+          attribute.attributeValue ??
+          attribute.attribute_value ??
+          attribute.value;
+
+        if (!name || value === undefined || value === null) {
+          return null;
+        }
+
+        return (
+          <span
+            key={
+              attribute.id ??
+              attribute.uuid ??
+              `${name}-${attributeIndex}`
+            }
+            className="rounded-md border border-[#6B3E1E]/10 bg-[#F8F5F0] px-2 py-1 text-[9px] font-medium text-[#6B3E1E]"
+          >
+            {name}: {value}
+          </span>
+        );
+      })}
     </div>
   )}
 
-  <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[#8A7D72]">
+  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-[#8A7D72]">
     <span>Qty: {item.quantity}</span>
 
     <span className="text-[#C3B9B1]">•</span>

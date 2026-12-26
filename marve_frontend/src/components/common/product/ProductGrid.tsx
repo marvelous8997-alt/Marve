@@ -8,6 +8,7 @@ export interface Product {
   id: number;
   name: string;
   category: string;
+  categoryId: number | string;
   image: string;
   price: number;
   originalPrice?: number;

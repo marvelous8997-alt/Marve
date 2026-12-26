@@ -73,13 +73,6 @@ module.exports = {
       },
     });
 
-    // Allows a paid row and a free-gift row for the same product.
-    await queryInterface.addConstraint("cart_items", {
-      fields: ["cart_id", "product_id", "is_free_gift"],
-      type: "unique",
-      name: "uq_cart_items_cart_product_gift",
-    });
-
     await queryInterface.addIndex("cart_items", ["product_id"], {
       name: "idx_cart_items_product_id",
     });

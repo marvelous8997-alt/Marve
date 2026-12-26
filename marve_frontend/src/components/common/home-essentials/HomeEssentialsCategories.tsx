@@ -225,76 +225,98 @@ export default function HomeEssentialsCategories() {
 
         {/* ========================= Dynamic Category Grid ========================= */}
 
-        {categories.length > 0 && (
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:grid-cols-3">
-            {categories.map((category) => {
-              const Icon =
-                (category.icon
-                  ? CATEGORY_ICONS[category.icon]
-                  : undefined) ??
-                DEFAULT_CATEGORY_ICONS[category.slug] ??
-                DEFAULT_ICON;
 
-              const imageSrc = category.image?.trim() || FALLBACK_IMAGE;
+{/* ========================= Dynamic Category Scroll ========================= */}
 
-              return (
-                <Link
-                  key={category.id}
-                  href={`/categories/${category.slug}`}
-                  className="group relative min-w-0 overflow-hidden rounded-2xl bg-[#EDE4DA] sm:rounded-3xl"
-                >
-                  <div className="relative aspect-[0.88] overflow-hidden sm:aspect-[1]">
-                    {/* Category Image */}
+{categories.length > 0 && (
+  <div className="mt-10 sm:mt-12">
+    <div
+      className="
+        flex gap-3 overflow-x-auto overflow-y-hidden
+        pb-4
+        sm:gap-4
+        snap-x snap-mandatory
+        scrollbar-thin
+        scrollbar-thumb-[#A66A32]
+        scrollbar-track-[#F8F5F0]
+      "
+    >
+      {categories.map((category) => {
+        const Icon =
+          (category.icon
+            ? CATEGORY_ICONS[category.icon]
+            : undefined) ??
+          DEFAULT_CATEGORY_ICONS[category.slug] ??
+          DEFAULT_ICON;
 
-                    <Image
-                      src={imageSrc}
-                      alt={category.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                    />
+        const imageSrc = category.image?.trim() || FALLBACK_IMAGE;
 
-                    {/* Overlay */}
+        return (
+          <Link
+            key={category.id}
+            href={`/common/category?category=${encodeURIComponent(category.slug)}`}
+            className="
+              group relative min-w-0 flex-none
+              w-[calc(50%-6px)]
+              overflow-hidden rounded-2xl
+              bg-[#EDE4DA]
+              snap-start
+              sm:w-[calc(33.333%-11px)]
+              lg:w-[calc(22%-13px)]
+              xl:w-[calc(20%-13px)]
+              sm:rounded-3xl
+            "
+          >
+            <div className="relative aspect-[0.82] overflow-hidden">
+              <Image
+                src={imageSrc}
+                alt={category.name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
-                    {/* Category Icon */}
+              {/* Category Icon */}
+              <div className="absolute left-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/90 text-[#6B3E1E] shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:bg-[#F1E2D1] sm:left-3 sm:top-3 sm:h-10 sm:w-10 lg:h-11 lg:w-11">
+                <Icon
+                  size={19}
+                  strokeWidth={1.5}
+                  className="sm:h-5 sm:w-5"
+                />
+              </div>
 
-                    <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md sm:left-4 sm:top-4 sm:h-10 sm:w-10">
-                      <Icon size={17} strokeWidth={1.5} />
-                    </div>
+              {/* Arrow */}
+              <div className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-white/90 text-[#6B3E1E] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#F1E2D1] sm:right-3 sm:top-3 sm:h-9 sm:w-9">
+                <ArrowUpRight size={16} strokeWidth={1.6} />
+              </div>
 
-                    {/* Arrow */}
+              {/* Category Details */}
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
+                <h3 className="break-words text-base font-semibold leading-snug tracking-[-0.02em] text-white sm:text-xl lg:text-[21px]">
+                  {category.name}
+                </h3>
 
-                    <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#6B3E1E] transition-transform duration-300 group-hover:rotate-45 sm:right-4 sm:top-4 sm:h-10 sm:w-10">
-                      <ArrowUpRight size={17} strokeWidth={1.6} />
-                    </div>
+                {category.description && (
+                  <p className="mt-1.5 line-clamp-2 text-[10px] leading-[1.5] text-white/85 sm:text-xs sm:leading-5">
+                    {category.description}
+                  </p>
+                )}
 
-                    {/* Category Content */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/90 sm:mt-3 sm:gap-2 sm:text-[9px] lg:text-[10px]">
+                  <span>Explore Category</span>
+                  <span className="h-px w-4 bg-white/70 transition-all duration-300 group-hover:w-7 sm:w-5" />
+                </div>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+)}
 
-                    <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 lg:p-6">
-                      <h3 className="text-lg font-semibold tracking-[-0.02em] text-white sm:text-xl lg:text-2xl">
-                        {category.name}
-                      </h3>
-
-                      {category.description && (
-                        <p className="mt-1.5 line-clamp-2 max-w-[260px] text-[10px] leading-5 text-white/75 sm:text-xs sm:leading-6">
-                          {category.description}
-                        </p>
-                      )}
-
-                      <div className="mt-3 flex items-center gap-2 text-[10px] font-medium text-white/85 transition-all duration-300 group-hover:gap-3 sm:text-xs">
-                        Explore Category
-
-                        <ArrowUpRight size={14} strokeWidth={1.6} />
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </div>
     </section>
   );

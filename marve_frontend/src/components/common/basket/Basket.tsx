@@ -417,6 +417,43 @@ const handleApplyCoupon = async (offer: UserOffer) => {
                             )}
                           </div>
 
+{/* Selected Variation Details */}
+
+{product.variationAttributes &&
+  Object.entries(product.variationAttributes).some(
+    ([, value]) =>
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== ""
+  ) && (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {Object.entries(product.variationAttributes)
+        .filter(
+          ([, value]) =>
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== ""
+        )
+        .map(([key, value]) => (
+          <span
+            key={key}
+            className="inline-flex items-center gap-1 rounded-md border border-[#E8DED4] bg-[#FCFAF7] px-2 py-1 text-[10px] text-[#6F6258]"
+          >
+            <span className="font-semibold text-[#39312B]">
+              {key}:
+            </span>
+            {String(value)}
+          </span>
+        ))}
+    </div>
+  )}
+
+{product.variationSku && (
+  <p className="mt-1 text-[10px] text-[#958477]">
+    SKU: {product.variationSku}
+  </p>
+)}
+
                           {/* Remove Product */}
 
                           <button

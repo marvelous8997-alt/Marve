@@ -14,6 +14,7 @@ import type {
   Order,
   OrderStatus,
   PaymentStatus,
+  OrderItem,
 } from "@/src/types/admin/order.types";
 
 
@@ -100,6 +101,102 @@ function getPaymentStatusLabel(status: PaymentStatus) {
       return status;
   }
 }
+
+/* ========================= Order Item Variation ========================= */
+
+
+function OrderItemVariationInfo({ item }: { item: OrderItem }) {
+  const variation =
+    item.variation ??
+    item.productVariation ??
+    item.product_variation ??
+    null;
+
+  const rawAttributes: unknown =
+    item.variationAttributes ??
+    variation?.attributes ??
+    variation?.variationAttributes ??
+    variation?.variation_attributes ??
+    [];
+
+  const attributes = Array.isArray(rawAttributes)
+    ? rawAttributes.map((attribute, index) => ({
+        key: attribute.id ?? attribute.uuid ?? `${attribute.name}-${index}`,
+        name:
+          attribute.attributeName ??
+          attribute.attribute_name ??
+          attribute.name,
+        value:
+          attribute.attributeValue ??
+          attribute.attribute_value ??
+          attribute.value,
+      }))
+    : rawAttributes &&
+        typeof rawAttributes === "object"
+      ? Object.entries(rawAttributes as Record<string, unknown>).map(
+          ([name, value]) => ({
+            key: name,
+            name,
+            value,
+          })
+        )
+      : [];
+
+  const variationName =
+    item.variationName ?? variation?.name ?? null;
+
+  const sku =
+    item.variationSku ??
+    variation?.sku ??
+    item.productSku ??
+    item.sku ??
+    null;
+
+  const validAttributes = attributes.filter(
+    (attribute) =>
+      attribute.name &&
+      attribute.value !== undefined &&
+      attribute.value !== null &&
+      String(attribute.value).trim() !== "",
+  );
+
+  if (!variationName && !sku && validAttributes.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="mt-1 space-y-1">
+      {variationName && (
+        <p className="text-[9px] font-medium text-[#8A7D72]">
+          Variation: {variationName}
+        </p>
+      )}
+
+      {validAttributes.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {validAttributes.map((attribute) => (
+            <span
+              key={attribute.key}
+              className="rounded-md border border-[#6B3E1E]/10 bg-[#F8F5F0] px-1.5 py-0.5 text-[9px] text-[#6B3E1E]"
+            >
+              <span className="font-semibold">
+                {attribute.name}:
+              </span>{" "}
+              {String(attribute.value)}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {sku && (
+        <p className="text-[9px] text-[#A0958C]">
+          SKU: {sku}
+        </p>
+      )}
+    </div>
+  );
+}
+
 
 /* ========================= Component ========================= */
 
@@ -261,22 +358,18 @@ export default function OrderTable({
                           {/* Product Info */}
 
                           <div className="min-w-0">
-                            <p className="max-w-[190px] truncate text-xs font-semibold text-[#29231F]">
-                              {item.productName}
-                            </p>
+  <p className="max-w-[190px] truncate text-xs font-semibold text-[#29231F]">
+    {item.productName}
+  </p>
 
-                            <div className="mt-0.5 flex items-center gap-2">
-                              {item.sku && (
-                                <span className="text-[9px] text-[#A0958C]">
-                                  SKU: {item.sku}
-                                </span>
-                              )}
+  <OrderItemVariationInfo item={item} />
 
-                              <span className="text-[9px] text-[#A0958C]">
-                                Qty: {item.quantity}
-                              </span>
-                            </div>
-                          </div>
+  <div className="mt-1 flex items-center gap-2">
+    <span className="text-[9px] text-[#A0958C]">
+      Qty: {item.quantity}
+    </span>
+  </div>
+</div>
                         </div>
                       ))}
 
@@ -512,22 +605,18 @@ export default function OrderTable({
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-[#29231F]">
-                              {item.productName}
-                            </p>
+  <p className="truncate text-xs font-semibold text-[#29231F]">
+    {item.productName}
+  </p>
 
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                              {item.sku && (
-                                <span className="text-[9px] text-[#A0958C]">
-                                  SKU: {item.sku}
-                                </span>
-                              )}
+  <OrderItemVariationInfo item={item} />
 
-                              <span className="text-[9px] text-[#A0958C]">
-                                Qty: {item.quantity}
-                              </span>
-                            </div>
-                          </div>
+  <div className="mt-1 flex flex-wrap items-center gap-2">
+    <span className="text-[9px] text-[#A0958C]">
+      Qty: {item.quantity}
+    </span>
+  </div>
+</div>
                         </div>
                       ))}
 

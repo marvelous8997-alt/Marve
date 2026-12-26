@@ -807,35 +807,90 @@ const getProducts = async (query) => {
 // DELETE PRODUCT
 const deleteProduct = async (uuid) => {
   const transaction = await sequelize.transaction();
+
   try {
     const product = await adminProductRepository.findByUuid(uuid);
+
     if (!product) {
       throw new ApiError(404, "Product not found.");
     }
+
+    // Check linked records before deletion
+    const dependencies =
+      await adminProductRepository.getProductDependencies(
+        product.id,
+        transaction
+      );
+
+    const { reviewCount, reelCount } = dependencies;
+
+    if (reviewCount > 0 || reelCount > 0) {
+      const linkedRecords = [];
+
+      if (reviewCount > 0) {
+        linkedRecords.push(
+          `${reviewCount} review${reviewCount > 1 ? "s" : ""}`
+        );
+      }
+
+      if (reelCount > 0) {
+        linkedRecords.push(
+          `${reelCount} reel${reelCount > 1 ? "s" : ""}`
+        );
+      }
+
+      throw new ApiError(
+        409,
+        `This product cannot be deleted because it has ${linkedRecords.join(
+          " and "
+        )} linked to it. Please resolve these linked records before deleting this product.`
+      );
+    }
+
     const images =
       await adminProductImageRepository.getImagesByProductId(
         product.id,
         transaction
       );
+
     const mediaToDelete = images.map((image) => ({
       url: image.image_url,
       resourceType: "image",
     }));
+
     if (product.video_url) {
       mediaToDelete.push({
         url: product.video_url,
         resourceType: "video",
       });
     }
+
     await adminProductRepository.deleteProduct(product, transaction);
+
     await transaction.commit();
+
+    // Delete Cloudinary files only after successful database deletion
     await deleteOldFiles(mediaToDelete);
+
     return true;
   } catch (error) {
     if (!transaction.finished) {
       await transaction.rollback();
     }
+
     logger.error(error);
+
+    // Handle a foreign-key conflict that occurs during deletion
+    if (
+      error.name === "SequelizeForeignKeyConstraintError" ||
+      error.original?.code === "ER_ROW_IS_REFERENCED_2"
+    ) {
+      throw new ApiError(
+        409,
+        "This product cannot be deleted because it is linked to other records. Please resolve those linked records before deleting this product."
+      );
+    }
+
     throw error;
   }
 };

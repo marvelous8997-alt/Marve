@@ -167,6 +167,10 @@ const { addToBasket, isBasketReady } = useBasket();
                   0,
                   Number(product.stock ?? 0)
                 ),
+                            // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
               });
             }}
             className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#6B3E1E] bg-[#6B3E1E] px-2 text-xs font-semibold text-white transition-all duration-300 hover:border-[#572F17] hover:bg-[#572F17] disabled:cursor-wait disabled:opacity-60 sm:text-sm"

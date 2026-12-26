@@ -59,7 +59,7 @@ const getCategoryErrorMessage = (
       return serverMessage || "Too many requests. Please try again later.";
     }
     if (status && status >= 500) {
-      return "Something went wrong on the server. Please try again later.";
+      return "This category cannot be deleted because it has linked subcategories or products. Please remove or reassign them before deleting this category.";
     }
     return serverMessage || fallback;
   }

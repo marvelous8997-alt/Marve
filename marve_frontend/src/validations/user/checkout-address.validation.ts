@@ -22,6 +22,11 @@ const checkoutAddressFields = {
     .min(2, "Full name must be at least 2 characters long.")
     .max(150, "Full name cannot exceed 150 characters."),
 
+    phone: z
+  .string()
+  .trim()
+  .regex(/^[6-9][0-9]{9}$/, "Please enter a valid 10-digit mobile number."),
+
   pincode: z
     .string()
     .trim()
@@ -100,7 +105,7 @@ export const createCheckoutAddressSchema = z
 export const updateCheckoutAddressSchema = z
   .object({
     fullName: checkoutAddressFields.fullName.optional(),
-
+    phone: checkoutAddressFields.phone.optional(),
     pincode: checkoutAddressFields.pincode.optional(),
     houseNumber: checkoutAddressFields.houseNumber.optional(),
     address: checkoutAddressFields.address.optional(),

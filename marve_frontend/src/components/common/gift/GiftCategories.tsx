@@ -114,126 +114,127 @@ export default function GiftCategories() {
           </p>
         </div>
 
-        {/* Category Grid */}
 
-        <div className="mx-auto mt-10 max-w-6xl sm:mt-12">
-          {isLoading && categories.length === 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="animate-pulse overflow-hidden rounded-[1.75rem] border border-[#E7DED4] bg-[#FFF9F2]"
-                >
-                  <div className="aspect-[1.3/1] bg-[#EDE5DC]" />
-                  <div className="space-y-3 p-5 sm:p-6">
-                    <div className="h-5 w-2/3 rounded bg-[#E7DED4]" />
-                    <div className="h-3 w-full rounded bg-[#E7DED4]" />
-                    <div className="h-3 w-4/5 rounded bg-[#E7DED4]" />
+{/* Category Grid */}
+
+<div className="mx-auto mt-8 max-w-7xl sm:mt-10">
+  {isLoading && categories.length === 0 ? (
+    <div className="flex gap-4 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div
+          key={index}
+          className="w-[240px] shrink-0 snap-start animate-pulse overflow-hidden rounded-2xl border border-[#E7DED4] bg-[#FFF9F2] sm:w-[260px]"
+        >
+          <div className="aspect-[1.3/1] bg-[#EDE5DC]" />
+          <div className="space-y-3 p-4">
+            <div className="h-5 w-2/3 rounded bg-[#E7DED4]" />
+            <div className="h-3 w-full rounded bg-[#E7DED4]" />
+            <div className="h-3 w-4/5 rounded bg-[#E7DED4]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  ) : error && categories.length === 0 ? (
+    <div className="rounded-3xl border border-[#E7DED4] bg-[#F8F5F0] px-5 py-12 text-center">
+      <p className="text-sm text-[#8A7D72]">
+        Unable to load categories right now.
+      </p>
+
+      <button
+        type="button"
+        onClick={() => void refreshCategories()}
+        className="mt-4 rounded-full bg-[#6B3E1E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#A66A32]"
+      >
+        Try Again
+      </button>
+    </div>
+  ) : categories.length === 0 ? (
+    <div className="rounded-3xl border border-[#E7DED4] bg-[#F8F5F0] px-5 py-12 text-center">
+      <p className="text-sm text-[#8A7D72]">
+        No active categories are available right now.
+      </p>
+    </div>
+  ) : (
+    <div className="flex gap-4 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
+      {categories.map((category, index) => {
+        const iconName = category.icon ?? "";
+        const Icon = CATEGORY_ICONS[iconName] ?? FolderTree;
+
+        return (
+          <Link
+            key={category.id}
+            href={`/common/category?category=${encodeURIComponent(category.slug)}`}
+            className="group block w-[240px] shrink-0 snap-start sm:w-[260px] lg:w-[280px]"
+          >
+            <article className="relative h-full overflow-hidden rounded-2xl border border-[#E7DED4] bg-[#FFF9F2] transition-all duration-500 hover:-translate-y-1 hover:border-[#C98A50]/40 hover:shadow-[0_18px_40px_rgba(45,27,18,0.10)]">
+              {/* Image */}
+
+              <div className="relative aspect-[1.3/1] overflow-hidden bg-[#EDE5DC]">
+                <Image
+                  src={category.image?.trim() || FALLBACK_IMAGE}
+                  alt={`${category.name} gifts from MARVE`}
+                  fill
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  sizes="280px"
+                />
+
+                {/* Overlay */}
+
+                <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B12]/65 via-[#2D1B12]/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
+
+                {/* Icon */}
+
+                <div className="absolute left-3 top-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/50 bg-white/90 text-[#6B3E1E] shadow-md backdrop-blur-md transition-all duration-300 group-hover:bg-[#6B3E1E] group-hover:text-white">
+                    <Icon className="h-4 w-4" />
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : error && categories.length === 0 ? (
-            <div className="rounded-3xl border border-[#E7DED4] bg-[#F8F5F0] px-5 py-12 text-center">
-              <p className="text-sm text-[#8A7D72]">
-                Unable to load categories right now.
-              </p>
 
-              <button
-                type="button"
-                onClick={() => void refreshCategories()}
-                className="mt-4 rounded-full bg-[#6B3E1E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#A66A32]"
-              >
-                Try Again
-              </button>
-            </div>
-          ) : categories.length === 0 ? (
-            <div className="rounded-3xl border border-[#E7DED4] bg-[#F8F5F0] px-5 py-12 text-center">
-              <p className="text-sm text-[#8A7D72]">
-                No active categories are available right now.
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((category, index) => {
-                const iconName = category.icon ?? "";
-                const Icon =
-                  CATEGORY_ICONS[iconName] ?? FolderTree;
+                {/* Number */}
 
-                return (
-                  <Link
-                    key={category.id}
-                    href={`/categories/${category.slug}`}
-                    className="group block"
-                  >
-                    <article className="relative overflow-hidden rounded-[1.75rem] border border-[#E7DED4] bg-[#FFF9F2] transition-all duration-500 hover:-translate-y-1.5 hover:border-[#C98A50]/40 hover:shadow-[0_22px_50px_rgba(45,27,18,0.10)]">
-                      {/* Image */}
+                <div className="absolute right-3 top-3 rounded-full border border-white/50 bg-white/85 px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-[#6B3E1E] shadow-sm backdrop-blur-md">
+                  {String(index + 1).padStart(2, "0")}
+                </div>
 
-                      <div className="relative aspect-[1.3/1] overflow-hidden bg-[#EDE5DC]">
-                        <Image
-                          src={category.image?.trim() || FALLBACK_IMAGE}
-                          alt={`${category.name} gifts from MARVE`}
-                          fill
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 30vw"
-                        />
+                {/* Image Content */}
 
-                        {/* Overlay */}
+                <div className="absolute bottom-3 left-3 right-3">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#F4D6B4]">
+                    MARVE Gifts
+                  </p>
 
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B12]/65 via-[#2D1B12]/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
+                  <h3 className="mt-1 text-lg font-semibold text-white">
+                    {category.name}
+                  </h3>
+                </div>
+              </div>
 
-                        {/* Icon */}
+              {/* Card Content */}
 
-                        <div className="absolute left-4 top-4 sm:left-5 sm:top-5">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/50 bg-white/90 text-[#6B3E1E] shadow-md backdrop-blur-md transition-all duration-300 group-hover:bg-[#6B3E1E] group-hover:text-white">
-                            <Icon className="h-4 w-4" />
-                          </div>
-                        </div>
+              <div className="p-4">
+                <p className="line-clamp-3 text-xs leading-5 text-[#8A7D72]">
+                  {category.description?.trim() ||
+                    `Discover thoughtful ${category.name.toLowerCase()} essentials from the MARVE collection.`}
+                </p>
 
-                        {/* Number */}
+                <div className="mt-4 flex items-center justify-between border-t border-[#E7DED4] pt-3">
+                  <span className="text-xs font-semibold text-[#6B3E1E]">
+                    Explore Collection
+                  </span>
 
-                        <div className="absolute right-4 top-4 rounded-full border border-white/50 bg-white/85 px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.12em] text-[#6B3E1E] shadow-sm backdrop-blur-md sm:right-5 sm:top-5">
-                          {String(index + 1).padStart(2, "0")}
-                        </div>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#6B3E1E] shadow-sm transition-all duration-300 group-hover:bg-[#6B3E1E] group-hover:text-white">
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </div>
+            </article>
+          </Link>
+        );
+      })}
+    </div>
+  )}
+</div>
 
-                        {/* Image Content */}
-
-                        <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F4D6B4]">
-                            MARVE Gifts
-                          </p>
-
-                          <h3 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
-                            {category.name}
-                          </h3>
-                        </div>
-                      </div>
-
-                      {/* Card Content */}
-
-                      <div className="p-5 sm:p-6">
-                        <p className="line-clamp-3 text-sm leading-6 text-[#8A7D72]">
-                          {category.description?.trim() ||
-                            `Discover thoughtful ${category.name.toLowerCase()} essentials from the MARVE collection.`}
-                        </p>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-[#E7DED4] pt-4">
-                          <span className="text-xs font-semibold text-[#6B3E1E] sm:text-sm">
-                            Explore Collection
-                          </span>
-
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#6B3E1E] shadow-sm transition-all duration-300 group-hover:bg-[#6B3E1E] group-hover:text-white">
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
 
         {/* Bottom Message */}
 

@@ -15,7 +15,7 @@ import {
   checkFavouriteService,
   removeFavouriteService,
 } from "@/src/services/user/favourite.service";
-
+import useAuth from "@/src/hooks/user/useAuth";
 import type {
   Favourite,
   AddFavouriteRequest,
@@ -80,7 +80,7 @@ const getFavouriteErrorMessage = (
 
 export default function useFavourite() {
   const router = useRouter();
-
+  const { isAuthenticated, isAuthReady } = useAuth();
   const [favourites, setFavourites] = useState<Favourite[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -182,50 +182,62 @@ export default function useFavourite() {
      Check Favourite Status
   ========================= */
 
-  const checkFavourite = useCallback(
-    async (
-      productId: number | string
-    ): Promise<CheckFavouriteData | null> => {
-      const key = String(productId);
+const checkFavourite = useCallback(
+  async (
+    productId: number | string
+  ): Promise<CheckFavouriteData | null> => {
+    const key = String(productId);
 
-      setCheckingProducts((previous) => ({
+    // Wait until authentication is initialized.
+    if (!isAuthReady) return null;
+
+    // Do not call favourite API for logged-out users.
+    if (!isAuthenticated) {
+      setFavouriteStatus((previous) => ({
         ...previous,
-        [key]: true,
+        [key]: false,
       }));
 
-      try {
-        const response = await checkFavouriteService(productId);
+      return null;
+    }
 
-        if (!response.success || !response.data) {
-          throw new Error(
-            response.message || "Unable to check favourite status."
-          );
-        }
+    setCheckingProducts((previous) => ({
+      ...previous,
+      [key]: true,
+    }));
 
-        setFavouriteStatus((previous) => ({
-          ...previous,
-          [key]: response.data!.isFavourite,
-        }));
+    try {
+      const response = await checkFavouriteService(productId);
 
-        return response.data;
-      } catch (err: unknown) {
-        const message = getFavouriteErrorMessage(
-          err,
-          "Unable to check favourite status."
+      if (!response.success || !response.data) {
+        throw new Error(
+          response.message || "Unable to check favourite status."
         );
-
-        setError(message);
-
-        return null;
-      } finally {
-        setCheckingProducts((previous) => ({
-          ...previous,
-          [key]: false,
-        }));
       }
-    },
-    [router]
-  );
+
+      setFavouriteStatus((previous) => ({
+        ...previous,
+        [key]: response.data!.isFavourite,
+      }));
+
+      return response.data;
+    } catch (err: unknown) {
+      const message = getFavouriteErrorMessage(
+        err,
+        "Unable to check favourite status."
+      );
+
+      setError(message);
+      return null;
+    } finally {
+      setCheckingProducts((previous) => ({
+        ...previous,
+        [key]: false,
+      }));
+    }
+  },
+  [isAuthenticated, isAuthReady]
+);
 
   /* =========================
      Add Product To Favourites

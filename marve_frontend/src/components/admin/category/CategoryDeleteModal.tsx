@@ -63,7 +63,7 @@ export default function CategoryDeleteModal({
         </div>
         <div className="px-5 py-6">
           <p
-            id="product-delete-description"
+            id="category-delete-description"
             className="text-sm leading-6 text-[#665B53]">
             Are you sure you want to delete{" "}
             <span className="break-words font-semibold text-[#39312B]">
@@ -78,7 +78,7 @@ export default function CategoryDeleteModal({
             />
             <p className="text-xs leading-5 text-red-700">
               This action may not be reversible. Please make sure
-              you want to remove this product.
+                you want to remove this category.
             </p>
           </div>
         </div>

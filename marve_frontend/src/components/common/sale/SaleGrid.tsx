@@ -8,15 +8,16 @@ export interface SaleProduct {
   id: number;
   name: string;
   category: string;
+  categoryId: number | string;
   image: string;
   price: number;
   originalPrice: number;
   discount: number;
-  href: string;
-  isNew?: boolean;
-  rating?: number;
   stock: number;
-  reviewCount?: number;
+  href: string;
+  rating: number;
+  reviewCount: number;
+  isNew: boolean;
 }
 
 interface SaleGridProps {

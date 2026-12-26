@@ -56,6 +56,7 @@ const emptyForm = {
   city: "",
   state: "",
   fullName: "",
+  phone: "",
 };
 
 export default function CheckoutAddress({
@@ -70,9 +71,9 @@ export default function CheckoutAddress({
   const [selectedLocation, setSelectedLocation] = useState(false);
 
   const [form, setForm] = useState(emptyForm);
-const [contactIdentifier, setContactIdentifier] = useState("");
-const [contactOtp, setContactOtp] = useState("");
-const [isOtpSent, setIsOtpSent] = useState(false);
+// const [contactIdentifier, setContactIdentifier] = useState("");
+// const [contactOtp, setContactOtp] = useState("");
+// const [isOtpSent, setIsOtpSent] = useState(false);
   const {
     addresses,
     isLoading,
@@ -100,25 +101,26 @@ const [isOtpSent, setIsOtpSent] = useState(false);
 
   const [showAddressForm, setShowAddressForm] = useState(false);
 
-  const {
-  user,
-  sendContactLinkOtp,
-  verifyContactLinkOtp,
-  isSendingContactLinkOtp,
-  isVerifyingContactLinkOtp,
-} = useAuth();
+//   const {
+//   user,
+//   sendContactLinkOtp,
+//   verifyContactLinkOtp,
+//   isSendingContactLinkOtp,
+//   isVerifyingContactLinkOtp,
+// } = useAuth();
+const { user } = useAuth();
 
 /* ========================= Contact Verification ========================= */
 
-const isEmailVerified = Boolean(user?.isEmailVerified);
-const isPhoneVerified = Boolean(user?.isPhoneVerified);
+// const isEmailVerified = Boolean(user?.isEmailVerified);
+// const isPhoneVerified = Boolean(user?.isPhoneVerified);
 
-const isContactVerified = isEmailVerified && isPhoneVerified;
+// const isContactVerified = isEmailVerified && isPhoneVerified;
 
-const contactLinkType = isEmailVerified ? "PHONE" : "EMAIL";
+// const contactLinkType = isEmailVerified ? "PHONE" : "EMAIL";
 
-const contactLabel =
-  contactLinkType === "EMAIL" ? "Email Address" : "Phone Number";
+// const contactLabel =
+//   contactLinkType === "EMAIL" ? "Email Address" : "Phone Number";
 
   /* ========================= Fetch Addresses ========================= */
 
@@ -186,6 +188,7 @@ setForm({
   city: address.city || "",
   state: address.state || "",
   fullName: address.fullName || "",
+  phone: address.phone || "",
 });
 
     setAddressType(address.addressType);
@@ -203,50 +206,50 @@ setForm({
     setSavedCheckoutAddress(address);
   };
 
-  const handleSendContactOtp = async () => {
-const identifier =
-  contactLinkType === "EMAIL"
-    ? contactIdentifier.trim().toLowerCase()
-    : contactIdentifier.replace(/\D/g, "");
+//   const handleSendContactOtp = async () => {
+// const identifier =
+//   contactLinkType === "EMAIL"
+//     ? contactIdentifier.trim().toLowerCase()
+//     : contactIdentifier.replace(/\D/g, "");
 
-  if (!identifier) return;
+//   if (!identifier) return;
 
-  try {
-    await sendContactLinkOtp({
-      identifier,
-      type: contactLinkType,
-    });
+//   try {
+//     await sendContactLinkOtp({
+//       identifier,
+//       type: contactLinkType,
+//     });
 
-    setContactIdentifier(identifier);
-    setContactOtp("");
-    setIsOtpSent(true);
-  } catch {
-    setIsOtpSent(false);
-  }
-};
+//     setContactIdentifier(identifier);
+//     setContactOtp("");
+//     setIsOtpSent(true);
+//   } catch {
+//     setIsOtpSent(false);
+//   }
+// };
 
-const handleVerifyContactOtp = async () => {
-  if (!contactIdentifier.trim() || !contactOtp.trim()) return;
+// const handleVerifyContactOtp = async () => {
+//   if (!contactIdentifier.trim() || !contactOtp.trim()) return;
 
-  try {
-    const updatedUser = await verifyContactLinkOtp({
-      identifier: contactIdentifier.trim(),
-      type: contactLinkType,
-      otp: contactOtp.trim(),
-    });
+//   try {
+//     const updatedUser = await verifyContactLinkOtp({
+//       identifier: contactIdentifier.trim(),
+//       type: contactLinkType,
+//       otp: contactOtp.trim(),
+//     });
 
-    if (
-      updatedUser.isEmailVerified &&
-      updatedUser.isPhoneVerified
-    ) {
-      setContactIdentifier("");
-      setContactOtp("");
-      setIsOtpSent(false);
-    }
-  } catch {
-    // Error is already handled by useAuth.
-  }
-};
+//     if (
+//       updatedUser.isEmailVerified &&
+//       updatedUser.isPhoneVerified
+//     ) {
+//       setContactIdentifier("");
+//       setContactOtp("");
+//       setIsOtpSent(false);
+//     }
+//   } catch {
+//     // Error is already handled by useAuth.
+//   }
+// };
   /* ========================= Save Address ========================= */
 
   const handleSubmit = async (
@@ -255,12 +258,13 @@ const handleVerifyContactOtp = async () => {
     event.preventDefault();
     clearError();
 
-    if (!isContactVerified) {
-  return;
-}
+//     if (!isContactVerified) {
+//   return;
+// }
 
 const payload = {
   fullName: form.fullName.trim(),
+  phone: form.phone.trim(),
   pincode: form.pincode.trim(),
   houseNumber: form.houseNumber.trim(),
   address: form.address.trim(),
@@ -299,9 +303,22 @@ const payload = {
 
   /* ========================= Proceed to Payment ========================= */
 
-const handleProceedToPayment = () => {
-  if (!isContactVerified) return;
+// const handleProceedToPayment = () => {
+//   if (!isContactVerified) return;
 
+//   const selectedAddress = addresses.find(
+//     (address) => address.id === selectedAddressId
+//   );
+
+//   const addressToUse = selectedAddress || savedCheckoutAddress;
+
+//   if (!addressToUse) return;
+
+//   setSavedCheckoutAddress(addressToUse);
+//   setShowPayment(true);
+// };
+
+const handleProceedToPayment = () => {
   const selectedAddress = addresses.find(
     (address) => address.id === selectedAddressId
   );
@@ -914,7 +931,68 @@ const handleProceedToPayment = () => {
                     />
                   </div>
 
-                 <div className="sm:col-span-2 space-y-3">
+<div className="sm:col-span-2">
+  <label className={labelClassName} htmlFor="phone">
+    Mobile Number *
+  </label>
+
+  <div className="relative">
+    <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+      <span className="text-sm font-medium text-[#65574B]">
+        +91
+      </span>
+    </div>
+
+    <input
+      id="phone"
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel-national"
+      maxLength={10}
+      required
+      pattern="[6-9][0-9]{9}"
+      value={form.phone}
+      onChange={(event) =>
+        updateField(
+          "phone",
+          event.target.value.replace(/\D/g, "").slice(0, 10)
+        )
+      }
+      placeholder="Enter 10-digit mobile number"
+      className={`${inputClassName} pl-12`}
+    />
+  </div>
+
+  <p className="mt-1.5 text-[11px] leading-5 text-[#8A7D72]">
+    Enter your mobile number for delivery and order-related
+    communication. OTP verification is not required.
+  </p>
+</div>
+
+<div className="sm:col-span-2">
+  <div className="flex items-start gap-2 rounded-lg border border-[#EEE5DC] bg-[#FCFAF7] p-3">
+    <ShieldCheck
+      size={16}
+      className="mt-0.5 shrink-0 text-[#A66A32]"
+    />
+
+    <div>
+      <p className="text-xs font-semibold text-[#39312B]">
+        Account Email
+      </p>
+
+      <p className="mt-1 text-xs text-[#756B63]">
+        {user?.email || "Your registered email address"}
+      </p>
+
+      <p className="mt-1 text-[10px] text-[#8A7D72]">
+        Your registered email is used for order communication.
+      </p>
+    </div>
+  </div>
+</div>
+{/*
+<div className="sm:col-span-2 space-y-3">
   {isContactVerified ? (
     <div className="rounded-xl border border-green-200 bg-green-50 p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-green-800">
@@ -1045,6 +1123,7 @@ const handleProceedToPayment = () => {
     </div>
   )}
 </div>
+*/}
                 </div>
               </section>
 

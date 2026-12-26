@@ -29,9 +29,15 @@ const DEFAULT_FILTERS: ProductFilterValues = {
   availability: "all",
 };
 
+interface ProductListingProps {
+  selectedCategoryId: string;
+}
+
 /* ========================= Component ========================= */
 
-export default function ProductListing() {
+export default function ProductListing({
+  selectedCategoryId,
+}: ProductListingProps) {
 
   const {
   products: backendProducts,
@@ -65,10 +71,11 @@ const products = useMemo<Product[]>(() => {
           )
         : undefined;
 
-    return {
-      id: product.id,
-      name: product.name,
-      category: product.category?.name ?? "Uncategorized",
+return {
+  id: product.id,
+  name: product.name,
+  category: product.category?.name ?? "Uncategorized",
+  categoryId: product.category_id,
       image:
         primaryImage?.image_url ||
         "/assets/images/home/home_lifestyle.jpg",
@@ -115,13 +122,22 @@ const products = useMemo<Product[]>(() => {
       });
     }
 
-    /* ---------- Category ---------- */
+/* ---------- Shop by Category ---------- */
 
-    if (filters.categories.length > 0) {
-      result = result.filter((product) =>
-        filters.categories.includes(product.category)
-      );
-    }
+if (selectedCategoryId !== "all") {
+  result = result.filter(
+    (product) =>
+      String(product.categoryId) === String(selectedCategoryId)
+  );
+}
+
+/* ---------- Sidebar Category Filter ---------- */
+
+if (filters.categories.length > 0) {
+  result = result.filter((product) =>
+    filters.categories.includes(product.category)
+  );
+}
 
     /* ---------- Price ---------- */
 
@@ -131,11 +147,19 @@ const products = useMemo<Product[]>(() => {
         product.price <= filters.maxPrice
     );
 
-    /* ---------- Availability ---------- */
+/* ---------- Availability ---------- */
 
-    if (filters.availability === "in-stock") {
-      result = result.filter((product) => (product.stock ?? 0) > 0);
-    }
+if (filters.availability === "in-stock") {
+  result = result.filter(
+    (product) => Number(product.stock ?? 0) > 0
+  );
+}
+
+if (filters.availability === "out-of-stock") {
+  result = result.filter(
+    (product) => Number(product.stock ?? 0) <= 0
+  );
+}
 
     /* ---------- Sorting ---------- */
 
@@ -168,7 +192,7 @@ const products = useMemo<Product[]>(() => {
     }
 
     return result;
-  }, [products, filters, search, sortBy]);
+  }, [products, filters, search, sortBy, selectedCategoryId]);
 
   /* ========================= Pagination ========================= */
 
@@ -186,9 +210,9 @@ const products = useMemo<Product[]>(() => {
 
   /* ========================= Reset Page ========================= */
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filters, search, sortBy]);
+useEffect(() => {
+  setCurrentPage(1);
+}, [filters, search, sortBy, selectedCategoryId]);
 
   /* ========================= Prevent Body Scroll ========================= */
 

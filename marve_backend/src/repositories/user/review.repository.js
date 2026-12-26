@@ -383,8 +383,15 @@ const getApprovedReviewsByProductId = async ({
     sortBy = "createdAt";
   }
 
-  sortOrder =
-    String(sortOrder).toUpperCase() === "ASC" ? "ASC" : "DESC";
+  const sortConfig = {
+  newest: ["createdAt", "DESC"],
+  oldest: ["createdAt", "ASC"],
+  highest: ["rating", "DESC"],
+  lowest: ["rating", "ASC"],
+};
+
+const [sortField, sortDirection] =
+  sortConfig[sortBy] || sortConfig.newest;
 
   const result = await Review.findAndCountAll({
     where: {
@@ -419,9 +426,9 @@ const getApprovedReviewsByProductId = async ({
         ],
         separate: true,
         order: [
-          ["sort_order", "ASC"],
-          ["id", "ASC"],
-        ],
+  [sortField, sortDirection],
+  ["id", "DESC"],
+],
       },
     ],
     distinct: true,

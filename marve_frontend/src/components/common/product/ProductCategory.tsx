@@ -47,7 +47,7 @@ import {
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect } from "react";
 
 import useCategory from "@/src/hooks/user/useCategory";
 
@@ -112,9 +112,17 @@ const DEFAULT_CATEGORY_ICONS: Record<string, LucideIcon> = {
 
 const DEFAULT_ICON: LucideIcon = FolderTree;
 
+interface ProductCategoryProps {
+  selectedCategoryId: string;
+  onCategoryChange: (categoryId: string) => void;
+}
+
 /* ========================= Component ========================= */
 
-export default function ProductCategory() {
+export default function ProductCategory({
+  selectedCategoryId,
+  onCategoryChange,
+}: ProductCategoryProps) {
   const {
     categories,
     isLoading,
@@ -122,18 +130,24 @@ export default function ProductCategory() {
     refreshCategories,
   } = useCategory();
 
-  const [activeCategory, setActiveCategory] = useState("all");
-
-  // Backend category selection valid rakhein.
-  // "all" hamesha All Products option ke liye rahega.
   const selectedCategoryExists = categories.some(
-    (category) => String(category.id) === activeCategory
+    (category) => String(category.id) === selectedCategoryId
   );
 
   const currentActiveCategory =
-    activeCategory !== "all" && !selectedCategoryExists
+    selectedCategoryId !== "all" && !selectedCategoryExists
       ? "all"
-      : activeCategory;
+      : selectedCategoryId;
+
+  useEffect(() => {
+    if (currentActiveCategory !== selectedCategoryId) {
+      onCategoryChange(currentActiveCategory);
+    }
+  }, [
+    currentActiveCategory,
+    selectedCategoryId,
+    onCategoryChange,
+  ]);
 
   return (
     <section className="w-full min-w-0 overflow-hidden bg-[#F8F5F0]">
@@ -209,7 +223,7 @@ export default function ProductCategory() {
 
                   <button
                     type="button"
-                    onClick={() => setActiveCategory("all")}
+                    onClick={() => onCategoryChange("all")}
                     aria-pressed={currentActiveCategory === "all"}
                     className={`group flex w-[76px] min-w-[76px] shrink-0 snap-start flex-col items-center gap-2 transition-all duration-300 sm:w-[90px] sm:min-w-[90px] sm:gap-2.5 ${
                       currentActiveCategory === "all"
@@ -267,7 +281,7 @@ export default function ProductCategory() {
                       <button
                         key={category.id}
                         type="button"
-                        onClick={() => setActiveCategory(categoryId)}
+                        onClick={() => onCategoryChange(categoryId)}
                         aria-pressed={isActive}
                         className={`group flex w-[76px] min-w-[76px] shrink-0 snap-start flex-col items-center gap-2 transition-all duration-300 sm:w-[90px] sm:min-w-[90px] sm:gap-2.5 ${
                           isActive

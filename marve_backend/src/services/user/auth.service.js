@@ -9,6 +9,9 @@ const {
     generateAccessToken,
     generateRefreshToken,
 } = require("../../utils/jwt");
+const {
+    sendOtpDelivery,
+} = require("./otp/otp-delivery.service");
 
 const OTP_LENGTH = 6;
 const OTP_EXPIRES_MINUTES = 1;
@@ -114,6 +117,41 @@ const validateActiveUser = (user) => {
 };
 
 /* =========================================================
+   OTP DELIVERY WITH FAILURE CLEANUP
+========================================================= */
+
+const deliverOtpSafely = async ({
+    otpRecord,
+    identifier,
+    type,
+    otp,
+    purpose,
+}) => {
+    try {
+        return await sendOtpDelivery({
+            identifier,
+            type,
+            otp,
+            purpose,
+        });
+    } catch (error) {
+        // Invalidate OTP if AWS delivery fails.
+        try {
+            await userAuthRepository.markOtpAsVerified(
+                otpRecord
+            );
+        } catch (cleanupError) {
+            console.error(
+                "[AUTH] Failed to invalidate undelivered OTP:",
+                cleanupError.message
+            );
+        }
+
+        throw error;
+    }
+};
+
+/* =========================================================
    SEND LOGIN OTP
 ========================================================= */
 
@@ -161,7 +199,7 @@ const sendOtp = async ({
 
     const otp = generateOtp();
 
-    await userAuthRepository.createOtp({
+    const otpRecord = await userAuthRepository.createOtp({
         userId: user.id,
         identifier: normalizedIdentifier,
         type,
@@ -171,14 +209,14 @@ const sendOtp = async ({
         attempts: 0,
     });
 
-    if (
-        process.env.NODE_ENV === "local" ||
-        process.env.NODE_ENV === "development"
-    ) {
-        console.log(
-            `[DEV OTP] ${type}: ${normalizedIdentifier} -> ${otp}`
-        );
-    }
+    // Deliver OTP through AWS SES or AWS SMS.
+    await deliverOtpSafely({
+        otpRecord,
+        identifier: normalizedIdentifier,
+        type,
+        otp,
+        purpose: "LOGIN",
+    });
 
     return {
         identifier: normalizedIdentifier,
@@ -401,7 +439,7 @@ const sendContactLinkOtp = async ({
 
     const otp = generateOtp();
 
-    await userAuthRepository.createOtp({
+    const otpRecord = await userAuthRepository.createOtp({
         userId: user.id,
         identifier: normalizedIdentifier,
         type,
@@ -411,14 +449,14 @@ const sendContactLinkOtp = async ({
         attempts: 0,
     });
 
-    if (
-        process.env.NODE_ENV === "local" ||
-        process.env.NODE_ENV === "development"
-    ) {
-        console.log(
-            `[DEV CONTACT OTP] ${type}: ${normalizedIdentifier} -> ${otp}`
-        );
-    }
+    // Deliver contact verification OTP through AWS.
+    await deliverOtpSafely({
+        otpRecord,
+        identifier: normalizedIdentifier,
+        type,
+        otp,
+        purpose: "CONTACT_LINK",
+    });
 
     return {
         identifier: normalizedIdentifier,

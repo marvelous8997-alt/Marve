@@ -675,6 +675,10 @@ function GiftProductCard({
         image: product.image,
         category: product.category,
         stock: Number(product.stock) || 0,
+                    // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
       });
     }}
     className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#6B3E1E] text-xs font-semibold text-white transition-all duration-300 hover:bg-[#A66A32] hover:shadow-sm disabled:cursor-wait disabled:opacity-60"

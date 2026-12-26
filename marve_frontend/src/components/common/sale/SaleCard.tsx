@@ -144,17 +144,22 @@ useEffect(() => {
       type="button"
       disabled={!isBasketReady}
       onClick={() => {
-        addToBasket({
-          id: product.id,
-          name,
-          slug: href.split("/").filter(Boolean).pop() ?? "",
-          price: Number(price) || 0,
-          originalPrice:
-            originalPrice > price ? Number(originalPrice) : null,
-          image,
-          category,
-          stock: Number(stock) || 0,
-        });
+      addToBasket({
+        id: product.id,
+        name,
+        slug: href.split("/").filter(Boolean).pop() ?? "",
+        price: Number(price) || 0,
+        originalPrice:
+          originalPrice > price ? Number(originalPrice) : null,
+        image,
+        category,
+        stock: Number(stock) || 0,
+
+        // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
+      });
       }}
       className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#A66A32] px-3 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#6B3E1E] disabled:cursor-wait disabled:opacity-60"
     >
@@ -247,17 +252,22 @@ useEffect(() => {
     type="button"
     disabled={!isBasketReady}
     onClick={() => {
-      addToBasket({
-        id: product.id,
-        name,
-        slug: href.split("/").filter(Boolean).pop() ?? "",
-        price: Number(price) || 0,
-        originalPrice:
-          originalPrice > price ? Number(originalPrice) : null,
-        image,
-        category,
-        stock: Number(stock) || 0,
-      });
+    addToBasket({
+      id: product.id,
+      name,
+      slug: href.split("/").filter(Boolean).pop() ?? "",
+      price: Number(price) || 0,
+      originalPrice:
+        originalPrice > price ? Number(originalPrice) : null,
+      image,
+      category,
+      stock: Number(stock) || 0,
+
+      // No variation selected on sale listing
+      variationName: null,
+      variationSku: null,
+      variationAttributes: null,
+    });
     }}
     className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#D9C9BB] bg-white px-3 py-2.5 text-[10px] font-medium text-[#6B3E1E] transition-all duration-200 hover:border-[#6B3E1E] hover:bg-[#6B3E1E] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:hidden"
   >

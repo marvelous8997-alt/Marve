@@ -156,123 +156,130 @@ const kitchenCategories = (backendCategories ?? []).filter(
           </Link>
         </div>
 
-        {/* ========================= Category Cards ========================= */}
 
-        <div className="mt-10 w-full pb-3 sm:mt-12">
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="aspect-[1.15] animate-pulse rounded-2xl bg-[#E8DED4]"
-                />
-              ))}
-            </div>
-          ) : error ? (
-            <div className="rounded-2xl border border-[#E8DED4] bg-[#FFFDFC] px-5 py-10 text-center">
-              <p className="text-sm text-[#8A7D72]">
-                Unable to load kitchen categories.
-              </p>
+{/* ========================= Category Cards ========================= */}
 
-              <button
-                type="button"
-                onClick={() => void refreshCategories()}
-                className="mt-4 rounded-full bg-[#A66A32] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#6B3E1E]"
-              >
-                Try Again
-              </button>
-            </div>
-          ) : kitchenCategories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
-              {kitchenCategories.map((category) => {
-                const Icon = getCategoryIcon(category);
+<div className="mt-10 w-full pb-3 sm:mt-12">
+  {isLoading ? (
+    <div className="flex gap-3 overflow-hidden sm:gap-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="
+            aspect-[0.82] w-[calc(50%-6px)] flex-none
+            animate-pulse rounded-2xl bg-[#E8DED4]
+            sm:w-[calc(33.333%-11px)]
+            lg:w-[calc(22%-13px)]
+            xl:w-[calc(20%-13px)]
+          "
+        />
+      ))}
+    </div>
+  ) : error ? (
+    <div className="rounded-2xl border border-[#E8DED4] bg-[#FFFDFC] px-5 py-10 text-center">
+      <p className="text-sm text-[#8A7D72]">
+        Unable to load kitchen categories.
+      </p>
 
-                return (
-                  <Link
-                    key={category.uuid || category.id}
-                    href={`/categories/${category.slug}`}
-                    className="group relative min-w-0 overflow-hidden rounded-2xl"
-                  >
-                    {/* Image */}
+      <button
+        type="button"
+        onClick={() => void refreshCategories()}
+        className="mt-4 rounded-full bg-[#A66A32] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#6B3E1E]"
+      >
+        Try Again
+      </button>
+    </div>
+  ) : kitchenCategories.length > 0 ? (
+    <div
+      className="
+        flex gap-3 overflow-x-auto overflow-y-hidden
+        pb-4
+        sm:gap-4
+        snap-x snap-mandatory
+        scrollbar-thin
+        scrollbar-thumb-[#A66A32]
+        scrollbar-track-[#F8F5F0]
+      "
+    >
+      {kitchenCategories.map((category) => {
+        const Icon = getCategoryIcon(category);
 
-                    <div className="relative aspect-[1.15] overflow-hidden rounded-2xl bg-[#EEE5DB]">
-                      <Image
-                        src={category.image?.trim() || FALLBACK_IMAGE}
-                        alt={category.name}
-                        fill
-                        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.05]"
-                      />
-
-                      {/* Image Overlay */}
-
-                      <div className="absolute inset-0 bg-black/20 transition-colors duration-300 group-hover:bg-black/30" />
-
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-
-                      {/* Icon */}
-
-                      <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#6B3E1E] shadow-sm backdrop-blur-sm transition-all duration-300 group-hover:bg-[#A66A32] group-hover:text-white sm:left-4 sm:top-4 sm:h-10 sm:w-10">
-                        <Icon size={17} strokeWidth={1.5} />
-                      </div>
-
-                      {/* Content */}
-
-                      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
-                        <h3 className="text-base font-semibold text-white sm:text-lg">
-                          {category.name}
-                        </h3>
-
-                        {category.description && (
-                          <p className="mt-1.5 line-clamp-2 max-w-[260px] text-[10px] leading-5 text-white/75 sm:text-xs sm:leading-6">
-                            {category.description}
-                          </p>
-                        )}
-
-                        <div className="mt-3 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#F1C08A] sm:text-[10px]">
-                          Shop Category
-
-                          <ArrowRight
-                            size={13}
-                            strokeWidth={1.7}
-                            className="transition-transform duration-300 group-hover:translate-x-1"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#DED3C9] bg-[#FCFAF7] px-5 py-12 text-center">
-              <h3 className="text-lg font-semibold text-[#29231F]">
-                No kitchen categories available
-              </h3>
-
-              <p className="mt-2 text-sm text-[#8A7D72]">
-                Active kitchen categories will appear here when available.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* ========================= Bottom CTA ========================= */}
-
-        <div className="mt-10 flex justify-center sm:mt-12">
+        return (
           <Link
-            href="/products?category=kitchen-essentials"
-            className="group inline-flex items-center gap-3 rounded-full border border-[#A66A32] bg-transparent px-6 py-3 text-xs font-medium text-[#6B3E1E] transition-all duration-300 hover:bg-[#A66A32] hover:text-white sm:px-7 sm:py-3.5 sm:text-sm"
+            key={category.uuid || category.id}
+            href={`/common/category?category=${encodeURIComponent(category.slug)}`}
+            className="
+              group relative min-w-0 flex-none
+              w-[calc(50%-6px)]
+              overflow-hidden rounded-2xl
+              bg-[#EDE4DA]
+              snap-start
+              sm:w-[calc(33.333%-11px)]
+              lg:w-[calc(22%-13px)]
+              xl:w-[calc(20%-13px)]
+              sm:rounded-3xl
+            "
           >
-            Explore All Kitchen Essentials
+            <div className="relative aspect-[0.82] overflow-hidden">
+              <Image
+                src={category.image?.trim() || FALLBACK_IMAGE}
+                alt={category.name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+              />
 
-            <ArrowRight
-              size={16}
-              strokeWidth={1.7}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+
+              {/* Category Icon */}
+              <div className="absolute left-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/90 text-[#6B3E1E] shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:bg-[#F1E2D1] sm:left-3 sm:top-3 sm:h-10 sm:w-10 lg:h-11 lg:w-11">
+                <Icon
+                  size={19}
+                  strokeWidth={1.5}
+                  className="sm:h-5 sm:w-5"
+                />
+              </div>
+
+              {/* Arrow */}
+              <div className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-white/90 text-[#6B3E1E] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#F1E2D1] sm:right-3 sm:top-3 sm:h-9 sm:w-9">
+                <ArrowRight size={16} strokeWidth={1.6} />
+              </div>
+
+              {/* Category Details */}
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-5">
+                <h3 className="break-words text-base font-semibold leading-snug tracking-[-0.02em] text-white sm:text-xl lg:text-[21px]">
+                  {category.name}
+                </h3>
+
+                {category.description && (
+                  <p className="mt-1.5 line-clamp-2 text-[10px] leading-[1.5] text-white/85 sm:text-xs sm:leading-5">
+                    {category.description}
+                  </p>
+                )}
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-white/90 sm:mt-3 sm:gap-2 sm:text-[9px] lg:text-[10px]">
+                  <span>Shop Category</span>
+                  <span className="h-px w-4 bg-white/70 transition-all duration-300 group-hover:w-7 sm:w-5" />
+                </div>
+              </div>
+            </div>
           </Link>
-        </div>
+        );
+      })}
+    </div>
+  ) : (
+    <div className="rounded-2xl border border-dashed border-[#DED3C9] bg-[#FCFAF7] px-5 py-12 text-center">
+      <h3 className="text-lg font-semibold text-[#29231F]">
+        No kitchen categories available
+      </h3>
+
+      <p className="mt-2 text-sm text-[#8A7D72]">
+        Active kitchen categories will appear here when available.
+      </p>
+    </div>
+  )}
+</div>
+
       </div>
     </section>
   );

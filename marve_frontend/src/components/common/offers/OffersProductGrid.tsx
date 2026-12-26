@@ -518,6 +518,10 @@ useEffect(() => {
         image: product.image,
         category: product.category,
         stock: Number(product.stock) || 0,
+                    // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
       });
     }}
     className="absolute bottom-2.5 left-2.5 right-2.5 flex h-9 items-center justify-center gap-1.5 rounded-full bg-white/95 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#6B3E1E] opacity-100 shadow-sm transition-all duration-300 hover:bg-[#6B3E1E] hover:text-white disabled:cursor-wait disabled:opacity-60 sm:bottom-3 sm:left-3 sm:right-3 sm:h-10 sm:text-[10px] sm:opacity-0 sm:group-hover:opacity-100"

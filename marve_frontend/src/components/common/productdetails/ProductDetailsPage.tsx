@@ -294,6 +294,7 @@ onWishlistToggle={() => {
           {/* Product Information */}
 
           <ProductInfo
+           productId={currentProduct.id}
             name={currentProduct.name}
             categoryName={
               currentProduct.category?.name ??

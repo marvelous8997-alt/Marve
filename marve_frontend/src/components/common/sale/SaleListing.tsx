@@ -30,9 +30,15 @@ const DEFAULT_FILTERS: SaleFilterValues = {
   availability: "all",
 };
 
+interface SaleListingProps {
+  selectedCategoryId: string;
+}
+
 /* ========================= Component ========================= */
 
-export default function SaleListing() {
+export default function SaleListing({
+  selectedCategoryId,
+}: SaleListingProps) {
   
 const {
   saleProducts: backendSaleProducts,
@@ -71,6 +77,7 @@ return {
   id: product.id,
   name: product.name,
   category: product.category?.name ?? "Other",
+  categoryId: product.category_id,
   image:
     primaryImage?.image_url ??
     "/assets/images/home/home_lifestyle.jpg",
@@ -112,6 +119,15 @@ return {
       );
     }
 
+    /* ---------- Shop by Category ---------- */
+
+if (selectedCategoryId !== "all") {
+  products = products.filter(
+    (product) =>
+      String(product.categoryId) === String(selectedCategoryId)
+  );
+}
+
     /* ---------- Price ---------- */
 
     products = products.filter(
@@ -129,6 +145,19 @@ return {
       );
     }
 
+    /* ---------- Availability ---------- */
+
+if (filters.availability === "in-stock") {
+  products = products.filter(
+    (product) => product.stock > 0
+  );
+}
+
+if (filters.availability === "out-of-stock") {
+  products = products.filter(
+    (product) => product.stock <= 0
+  );
+}
 
     /* ---------- Search ---------- */
 
@@ -182,6 +211,7 @@ return {
   searchQuery,
   sortBy,
   saleProducts,
+  selectedCategoryId,
 ]);
 
   /* ========================= Pagination ========================= */
@@ -208,13 +238,14 @@ return {
 
   /* ========================= Reset Page ========================= */
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    searchQuery,
-    filters,
-    sortBy,
-  ]);
+useEffect(() => {
+  setCurrentPage(1);
+}, [
+  searchQuery,
+  filters,
+  sortBy,
+  selectedCategoryId,
+]);
 
   /* ========================= Handlers ========================= */
 

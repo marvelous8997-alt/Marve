@@ -72,7 +72,7 @@ const getSubcategoryErrorMessage = (
       );
     }
     if (status && status >= 500) {
-      return "Something went wrong on the server. Please try again later.";
+      return "This subcategory cannot be deleted because it has linked products. Please remove or reassign those products before deleting this subcategory.";
     }
     return serverMessage || fallback;
   }

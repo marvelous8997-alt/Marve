@@ -152,6 +152,32 @@ const favouriteCount = favourites.length;
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isFavouriteOpen, setIsFavouriteOpen] = useState(false);
   const [isBasketOpen, setIsBasketOpen] = useState(false);
+
+
+
+  /* =========================
+     Listen For Login Request
+  ========================= */
+
+  useEffect(() => {
+    const handleOpenLogin = () => {
+      setIsLoginOpen(true);
+    };
+
+    window.addEventListener(
+      "marve-open-login",
+      handleOpenLogin
+    );
+
+    return () => {
+      window.removeEventListener(
+        "marve-open-login",
+        handleOpenLogin
+      );
+    };
+  }, []);
+
+  
   const toggleMobileItem = (label: string) => {
     setOpenMobileItem((current) => (current === label ? null : label));
   };

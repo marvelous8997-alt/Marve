@@ -25,10 +25,7 @@ import type {
 /* ========================= Types ========================= */
 
 export interface BasketProduct {
-  /** Actual cart-item ID returned by the backend */
   cartItemId: number;
-
-  /** Product ID */
   id: number | string;
 
   productVariationId?: number | null;
@@ -42,6 +39,14 @@ export interface BasketProduct {
   category: string;
   quantity: number;
   stock: number;
+
+  // Selected variation details
+  variationName: string | null;
+  variationSku: string | null;
+  variationAttributes: Record<
+    string,
+    string | number | boolean | null
+  > | null;
 }
 
 interface BasketContextType {
@@ -192,22 +197,29 @@ export function BasketProvider({ children }: BasketProviderProps) {
               : null;
 
         return {
-          cartItemId: item.id,
-          id: product.id,
-          productVariationId: item.product_variation_id,
-          isFreeGift,
-          name: product.name,
-          slug: product.slug,
-          price: sellingPrice,
-          originalPrice: isFreeGift ? null : originalPrice,
-          image: primaryImage?.image_url ?? "",
-          category: product.category?.name ?? "Home & Kitchen",
-          quantity: item.quantity,
-          stock: Math.max(
-            0,
-            Number(variation?.stock ?? product.stock) || 0
-          ),
-        };
+  cartItemId: item.id,
+  id: product.id,
+  productVariationId: item.product_variation_id,
+  isFreeGift,
+
+  name: product.name,
+  slug: product.slug,
+  price: sellingPrice,
+  originalPrice: isFreeGift ? null : originalPrice,
+  image: primaryImage?.image_url ?? "",
+  category: product.category?.name ?? "Home & Kitchen",
+  quantity: item.quantity,
+
+  stock: Math.max(
+    0,
+    Number(variation?.stock ?? product.stock) || 0
+  ),
+
+  // Selected variation details
+  variationName: variation?.name ?? null,
+  variationSku: variation?.sku ?? null,
+  variationAttributes: variation?.attributes ?? null,
+};
       });
   }, [cartItems]);
 

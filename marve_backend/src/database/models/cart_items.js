@@ -76,11 +76,6 @@ module.exports = (sequelize, DataTypes) => {
 
       indexes: [
         {
-          fields: ["cart_id", "product_id", "is_free_gift"],
-          unique: true,
-          name: "uq_cart_items_cart_product_gift",
-        },
-        {
           fields: ["product_id"],
           name: "idx_cart_items_product_id",
         },

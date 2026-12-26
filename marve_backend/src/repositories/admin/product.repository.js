@@ -8,6 +8,8 @@ const {
   Subcategory,
   ProductImage,
   Admin,
+  Review,
+  Reel,
 } = require("../../database/models");
 
 // Create Product
@@ -149,6 +151,25 @@ const deleteProduct = async (product, transaction) => {
   return await product.destroy({
     transaction,
   });
+};
+
+// Get Product Dependencies
+const getProductDependencies = async (productId, transaction) => {
+  const [reviewCount, reelCount] = await Promise.all([
+    Review.count({
+      where: { product_id: productId },
+      transaction,
+    }),
+    Reel.count({
+      where: { product_id: productId },
+      transaction,
+    }),
+  ]);
+
+  return {
+    reviewCount,
+    reelCount,
+  };
 };
 
 // Get Products
@@ -325,5 +346,6 @@ module.exports = {
   updateProduct,
   updateProductStatus,
   deleteProduct,
+  getProductDependencies,
   getProducts,
 };

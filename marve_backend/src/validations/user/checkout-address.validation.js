@@ -15,6 +15,14 @@ const checkoutAddressFields = {
       "string.max": "Full name cannot exceed 150 characters.",
     }),
 
+    phone: Joi.string()
+  .trim()
+  .pattern(/^[6-9][0-9]{9}$/)
+  .messages({
+    "string.empty": "Phone number is required.",
+    "string.pattern.base": "Please provide a valid 10-digit mobile number.",
+  }),
+
   pincode: Joi.string()
     .trim()
     .pattern(/^[0-9]{6}$/)
@@ -120,6 +128,7 @@ const createCheckoutAddressSchema = Joi.object({
   ...checkoutAddressFields,
 
   fullName: checkoutAddressFields.fullName.required(),
+  phone: checkoutAddressFields.phone.required(),
   pincode: checkoutAddressFields.pincode.required(),
   houseNumber: checkoutAddressFields.houseNumber.required(),
   address: checkoutAddressFields.address.required(),
@@ -133,6 +142,7 @@ const createCheckoutAddressSchema = Joi.object({
 // UPDATE CHECKOUT ADDRESS
 const updateCheckoutAddressSchema = Joi.object({
   fullName: checkoutAddressFields.fullName.optional(),
+  phone: checkoutAddressFields.phone.optional(),
   pincode: checkoutAddressFields.pincode.optional(),
   houseNumber: checkoutAddressFields.houseNumber.optional(),
   address: checkoutAddressFields.address.optional(),

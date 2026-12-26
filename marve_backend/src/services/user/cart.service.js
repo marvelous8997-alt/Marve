@@ -645,10 +645,24 @@ const addToCart = async (
       message: "Product added to basket successfully.",
       ...result,
     };
-  } catch (error) {
-    logger.error(`Add to cart service error: ${error.message}`);
-    throw error;
-  }
+} catch (error) {
+  console.error("ADD TO CART ERROR DETAILS:", {
+    name: error.name,
+    message: error.message,
+    errors: error.errors?.map((item) => ({
+      message: item.message,
+      path: item.path,
+      value: item.value,
+      type: item.type,
+    })),
+    sqlMessage: error.parent?.sqlMessage,
+    sql: error.sql,
+    fields: error.fields,
+  });
+
+  logger.error(`Add to cart service error: ${error.message}`);
+  throw error;
+}
 };
 
 /* ========================= UPDATE CART ITEM ========================= */

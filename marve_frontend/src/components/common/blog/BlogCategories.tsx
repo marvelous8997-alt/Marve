@@ -151,17 +151,19 @@ export default function BlogCategories() {
           </p>
         </div>
 
+
 {/* Category Grid */}
-<div className="mt-12 lg:mt-16">
+
+<div className="mt-8 lg:mt-10">
   {isLoading && categories.length === 0 ? (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex gap-4 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="animate-pulse overflow-hidden rounded-[1.5rem] border border-[#6B3E1E]/10 bg-[#FFF9F2]"
+          className="w-[240px] shrink-0 snap-start animate-pulse overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-[#FFF9F2] sm:w-[260px]"
         >
           <div className="aspect-[16/9] bg-[#E7DED4]" />
-          <div className="space-y-3 p-5 sm:p-6">
+          <div className="space-y-3 p-4">
             <div className="h-4 w-2/3 rounded bg-[#E7DED4]" />
             <div className="h-3 w-full rounded bg-[#E7DED4]" />
             <div className="h-3 w-4/5 rounded bg-[#E7DED4]" />
@@ -177,7 +179,7 @@ export default function BlogCategories() {
 
       <button
         type="button"
-        onClick={() => refreshCategories()}
+        onClick={() => void refreshCategories()}
         className="mt-4 rounded-xl bg-[#6B3E1E] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A66A32]"
       >
         Try Again
@@ -194,62 +196,67 @@ export default function BlogCategories() {
       </p>
     </div>
   ) : (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex gap-4 overflow-x-auto overflow-y-hidden pb-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5">
       {categories.map((category) => (
         <Link
           key={category.id}
-          href={`/common/blog?category=${encodeURIComponent(category.slug)}`}
-          className="group overflow-hidden rounded-[1.5rem] border border-[#6B3E1E]/10 bg-[#FFF9F2] transition-all duration-300 hover:-translate-y-1 hover:border-[#C98A50]/30 hover:shadow-xl hover:shadow-[#6B3E1E]/5"
+          href={`/common/category?category=${encodeURIComponent(category.slug)}`}
+          className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#6B3E1E]/10 bg-[#FFF9F2] transition-all duration-300 hover:-translate-y-1 hover:border-[#C98A50]/30 hover:shadow-xl hover:shadow-[#6B3E1E]/5 sm:w-[260px] lg:w-[280px]"
         >
           {/* Image */}
+
           <div className="relative aspect-[16/9] overflow-hidden bg-[#E7DED4]">
             <Image
               src={
-                category.image ||
+                category.image?.trim() ||
                 "/assets/images/home/home_lifestyle.jpg"
               }
               alt={`${category.name} - MARVE Journal`}
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="280px"
             />
 
             <div className="absolute inset-0 bg-gradient-to-t from-[#2D1B12]/65 via-[#2D1B12]/10 to-transparent" />
 
             {/* Category Icon */}
-            <div className="absolute left-5 top-5 flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-white/90 shadow-lg backdrop-blur-md">
+
+            <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white/30 bg-white/90 shadow-lg backdrop-blur-md">
               <CategoryIcon iconName={category.icon} />
             </div>
 
             {/* Article Count */}
-            <div className="absolute bottom-4 right-4 rounded-full border border-white/20 bg-[#2D1B12]/75 px-3 py-1.5 backdrop-blur-md">
-              <span className="text-[11px] font-medium text-white">
+
+            <div className="absolute bottom-3 right-3 rounded-full border border-white/20 bg-[#2D1B12]/75 px-2.5 py-1 backdrop-blur-md">
+              <span className="text-[10px] font-medium text-white">
                 MARVE Journal
               </span>
             </div>
 
             {/* Image Title */}
-            <div className="absolute bottom-4 left-5 right-5">
-              <h3 className="text-xl font-semibold text-white sm:text-2xl">
+
+            <div className="absolute bottom-3 left-3 right-3">
+              <h3 className="text-lg font-semibold text-white">
                 {category.name}
               </h3>
             </div>
           </div>
 
           {/* Content */}
-          <div className="p-5 sm:p-6">
-            <p className="line-clamp-3 min-h-[72px] text-sm leading-6 text-[#8A7D72]">
+
+          <div className="p-4">
+            <p className="line-clamp-3 min-h-[60px] text-xs leading-5 text-[#8A7D72]">
               {category.description ||
                 `Discover helpful ideas, inspiration, and practical tips about ${category.name.toLowerCase()}.`}
             </p>
 
-            <div className="mt-5 flex items-center justify-between border-t border-[#6B3E1E]/10 pt-4">
-              <span className="text-sm font-semibold text-[#6B3E1E]">
+            <div className="mt-4 flex items-center justify-between border-t border-[#6B3E1E]/10 pt-3">
+              <span className="text-xs font-semibold text-[#6B3E1E]">
                 Explore Articles
               </span>
 
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white transition-all duration-300 group-hover:bg-[#6B3E1E]">
-                <ArrowRight className="h-4 w-4 text-[#6B3E1E] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white transition-all duration-300 group-hover:bg-[#6B3E1E]">
+                <ArrowRight className="h-3.5 w-3.5 text-[#6B3E1E] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
               </span>
             </div>
           </div>
@@ -258,6 +265,7 @@ export default function BlogCategories() {
     </div>
   )}
 </div>
+
 
         {/* Bottom CTA */}
         <div className="mt-10 rounded-[1.5rem] border border-[#6B3E1E]/10 bg-[#F8F5F0] px-6 py-7 sm:px-8 lg:flex lg:items-center lg:justify-between lg:px-10">

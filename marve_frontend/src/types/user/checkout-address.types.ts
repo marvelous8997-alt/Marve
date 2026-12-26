@@ -45,8 +45,28 @@ export interface CheckoutAddress {
    Create Checkout Address
 ========================= */
 
+// export interface CreateCheckoutAddressRequest {
+//   fullName: string;
+
+//   pincode: string;
+//   houseNumber: string;
+//   address: string;
+//   locality: string;
+//   landmark?: string | null;
+
+//   city: string;
+//   state: string;
+
+//   addressType?: CheckoutAddressType;
+//   isDefault?: boolean;
+
+//   latitude?: number | null;
+//   longitude?: number | null;
+// }
+
 export interface CreateCheckoutAddressRequest {
   fullName: string;
+  phone: string;
 
   pincode: string;
   houseNumber: string;
@@ -68,8 +88,28 @@ export interface CreateCheckoutAddressRequest {
    Update Checkout Address
 ========================= */
 
+// export interface UpdateCheckoutAddressRequest {
+//   fullName?: string;
+
+//   pincode?: string;
+//   houseNumber?: string;
+//   address?: string;
+//   locality?: string;
+//   landmark?: string | null;
+
+//   city?: string;
+//   state?: string;
+
+//   addressType?: CheckoutAddressType;
+//   isDefault?: boolean;
+
+//   latitude?: number | null;
+//   longitude?: number | null;
+// }
+
 export interface UpdateCheckoutAddressRequest {
   fullName?: string;
+  phone?: string;
 
   pincode?: string;
   houseNumber?: string;

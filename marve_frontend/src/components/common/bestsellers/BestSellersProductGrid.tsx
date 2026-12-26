@@ -617,6 +617,11 @@ return {
         image: product.image,
         category: product.category,
         stock: Math.max(0, Number(product.stock ?? 0)),
+
+                    // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
       });
     }}
     className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#A66A32] px-3 py-2.5 text-[10px] font-medium text-white transition-all duration-300 hover:bg-[#6B3E1E] disabled:cursor-wait disabled:opacity-60 sm:py-3 sm:text-xs"

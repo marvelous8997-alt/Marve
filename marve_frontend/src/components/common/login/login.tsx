@@ -27,7 +27,8 @@ interface LoginProps {
 type LoginMethod = "PHONE" | "EMAIL";
 
 export default function Login({ onClose }: LoginProps) {
-  const [method, setMethod] = useState<LoginMethod>("PHONE");
+  // const [method, setMethod] = useState<LoginMethod>("PHONE");
+  const [method, setMethod] = useState<LoginMethod>("EMAIL");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [offers, setOffers] = useState(true);
@@ -293,18 +294,30 @@ const handleBackToIdentifier = () => {
                 {/* Login method selector */}
 
                 <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-[#F8F5F0] p-1.5">
+                  {/*
+                    <button
+                      type="button"
+                      onClick={() => handleMethodChange("PHONE")}
+                      className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all ${
+                        method === "PHONE"
+                          ? "bg-white text-[#6B3E1E] shadow-sm"
+                          : "text-[#8A7D72] hover:text-[#6B3E1E]"
+                      }`}
+                    >
+                      <Smartphone size={16} />
+                      Mobile Number
+                    </button>
+                    */}
+
                   <button
-                    type="button"
-                    onClick={() => handleMethodChange("PHONE")}
-                    className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all ${
-                      method === "PHONE"
-                        ? "bg-white text-[#6B3E1E] shadow-sm"
-                        : "text-[#8A7D72] hover:text-[#6B3E1E]"
-                    }`}
-                  >
-                    <Smartphone size={16} />
-                    Mobile Number
-                  </button>
+                      type="button"
+                      onClick={() => handleMethodChange("PHONE")}
+                      disabled
+                      className="flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-transparent text-sm font-medium text-[#B9AEA4] opacity-60"
+                    >
+                      <Smartphone size={16} />
+                      Mobile Number
+                    </button>
 
                   <button
                     type="button"
@@ -319,7 +332,11 @@ const handleBackToIdentifier = () => {
                     Email Address
                   </button>
                 </div>
-
+                    <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#9A9088]">
+                        <LockKeyhole size={12} />
+                        Mobile number login is temporarily unavailable.
+                        Please continue with email.
+                      </p>
                 <form onSubmit={handleContinue} className="mt-6">
                   <label
                     htmlFor={method === "PHONE" ? "phone" : "email"}

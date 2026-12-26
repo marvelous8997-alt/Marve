@@ -30,6 +30,33 @@ const validateUserId = (userId) => {
 // GET VERIFIED CONTACT DETAILS OF AUTHENTICATED USER
 // =====================================================
 
+// const getVerifiedUserContacts = async (userId) => {
+//   const user = await userAuthRepository.findUserById(userId);
+
+//   if (!user) {
+//     throw new ApiError(404, "User account not found.");
+//   }
+
+//   if (!user.phone || !user.isPhoneVerified) {
+//     throw new ApiError(
+//       403,
+//       "Please verify your phone number before placing an order."
+//     );
+//   }
+
+//   if (!user.email || !user.isEmailVerified) {
+//     throw new ApiError(
+//       403,
+//       "Please verify your email address before placing an order."
+//     );
+//   }
+
+//   return {
+//     phone: user.phone,
+//     email: user.email,
+//   };
+// };
+
 const getVerifiedUserContacts = async (userId) => {
   const user = await userAuthRepository.findUserById(userId);
 
@@ -37,13 +64,7 @@ const getVerifiedUserContacts = async (userId) => {
     throw new ApiError(404, "User account not found.");
   }
 
-  if (!user.phone || !user.isPhoneVerified) {
-    throw new ApiError(
-      403,
-      "Please verify your phone number before placing an order."
-    );
-  }
-
+  // Email verification remains mandatory.
   if (!user.email || !user.isEmailVerified) {
     throw new ApiError(
       403,
@@ -52,7 +73,6 @@ const getVerifiedUserContacts = async (userId) => {
   }
 
   return {
-    phone: user.phone,
     email: user.email,
   };
 };
@@ -437,9 +457,23 @@ const validateBogoCoupon = async ({
 // BUILD DELIVERY ADDRESS SNAPSHOT
 // =====================================================
 
+// const buildDeliveryAddressSnapshot = (address, verifiedContacts) => ({
+//   deliveryFullName: address.fullName,
+//   deliveryPhone: verifiedContacts.phone,
+//   deliveryEmail: verifiedContacts.email,
+//   deliveryPincode: address.pincode,
+//   deliveryHouseNumber: address.houseNumber,
+//   deliveryAddress: address.address,
+//   deliveryLocality: address.locality,
+//   deliveryLandmark: address.landmark || null,
+//   deliveryCity: address.city,
+//   deliveryState: address.state,
+//   deliveryPincodeCountry: "IN",
+// });
+
 const buildDeliveryAddressSnapshot = (address, verifiedContacts) => ({
   deliveryFullName: address.fullName,
-  deliveryPhone: verifiedContacts.phone,
+  deliveryPhone: address.phone,
   deliveryEmail: verifiedContacts.email,
   deliveryPincode: address.pincode,
   deliveryHouseNumber: address.houseNumber,

@@ -70,6 +70,11 @@ const handleAddToBasket = () => {
     image: product.image,
     category: product.category,
     stock: Math.max(0, Number(product.stock ?? 0)),
+
+            // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
   });
 };
 

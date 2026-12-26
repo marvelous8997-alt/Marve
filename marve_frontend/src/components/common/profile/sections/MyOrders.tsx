@@ -498,15 +498,48 @@ const handleReturnSubmit = async (
                       key={item.id}
                       className="flex items-center justify-between gap-3"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#39312B]">
-                          {item.productName}
-                        </p>
+<p className="truncate text-sm font-medium text-[#39312B]">
+  {item.productName}
+</p>
 
-                        <p className="mt-1 text-xs text-[#8A7D72]">
-                          Qty: {item.quantity}
-                        </p>
-                      </div>
+{item.variationAttributes &&
+  Object.entries(item.variationAttributes).some(
+    ([, value]) =>
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== "",
+  ) && (
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
+      {Object.entries(item.variationAttributes)
+        .filter(
+          ([, value]) =>
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== "",
+        )
+        .map(([key, value]) => (
+          <span
+            key={key}
+            className="rounded-md border border-[#E8DED4] bg-[#FCFAF7] px-2 py-1 text-[10px] text-[#6F6258]"
+          >
+            <span className="font-semibold text-[#39312B]">
+              {key}:
+            </span>{" "}
+            {String(value)}
+          </span>
+        ))}
+    </div>
+  )}
+
+{item.variationSku && (
+  <p className="mt-1 text-[10px] text-[#958477]">
+    SKU: {item.variationSku}
+  </p>
+)}
+
+<p className="mt-1 text-xs text-[#8A7D72]">
+  Qty: {item.quantity}
+</p>
 
                       <p className="shrink-0 text-sm font-medium text-[#39312B]">
                         {formatPrice(
@@ -803,11 +836,46 @@ const handleReturnSubmit = async (
                           × {item.quantity}
                         </p>
 
-                        {item.variationName && (
-                          <p className="mt-1 text-xs text-[#8A7D72]">
-                            Variation: {item.variationName}
-                          </p>
-                        )}
+                       {item.variationName && (
+  <p className="mt-1 text-xs text-[#8A7D72]">
+    Variation: {item.variationName}
+  </p>
+)}
+
+{item.variationAttributes &&
+  Object.entries(item.variationAttributes).some(
+    ([, value]) =>
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== "",
+  ) && (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {Object.entries(item.variationAttributes)
+        .filter(
+          ([, value]) =>
+            value !== null &&
+            value !== undefined &&
+            String(value).trim() !== "",
+        )
+        .map(([key, value]) => (
+          <span
+            key={key}
+            className="rounded-md border border-[#E8DED4] bg-[#FCFAF7] px-2 py-1 text-[10px] text-[#6F6258]"
+          >
+            <span className="font-semibold text-[#39312B]">
+              {key}:
+            </span>{" "}
+            {String(value)}
+          </span>
+        ))}
+    </div>
+  )}
+
+{item.variationSku && (
+  <p className="mt-1 text-[10px] text-[#958477]">
+    Variation SKU: {item.variationSku}
+  </p>
+)}
                       </div>
 
                       <p className="shrink-0 text-sm font-semibold text-[#39312B]">

@@ -23,6 +23,7 @@ import type {
 /* ========================= Types ========================= */
 
 interface ProductInfoProps {
+  productId: number;
   name: string;
   categoryName: string;
   subcategoryName?: string;
@@ -64,6 +65,7 @@ function formatPrice(price: number | string) {
 /* ========================= Component ========================= */
 
 export default function ProductInfo({
+  productId,
   name,
   categoryName,
   subcategoryName,
@@ -224,9 +226,8 @@ export default function ProductInfo({
     type="button"
     onClick={() => {
       addToBasket({
-        id: selectedVariation
-          ? `${slug}-${selectedVariation.id}`
-          : slug,
+        id: productId,
+        productVariationId: selectedVariation?.id ?? null,
         name: selectedVariation
           ? `${name} - ${selectedVariation.name}`
           : name,
@@ -239,7 +240,12 @@ export default function ProductInfo({
           : null,
         image: "",
         category: categoryName,
-        stock: Math.max(0, Number(stock) || 0),
+        stock: Math.max(0, Number(availableStock) || 0),
+
+                    // No variation selected on sale listing
+        variationName: null,
+        variationSku: null,
+        variationAttributes: null,
       });
     }}
     disabled={

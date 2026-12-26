@@ -87,10 +87,11 @@ const reviewUuidSchema = Joi.object({
   .unknown(false);
 
 // PRODUCT UUID
+// PRODUCT UUID
 const productUuidSchema = Joi.object({
   productUuid: Joi.string()
     .trim()
-    .guid({ version: ["uuidv4", "uuidv5"] })
+    .guid({ version: ["uuidv1", "uuidv4", "uuidv5"] })
     .required()
     .messages({
       "string.empty": "Product UUID is required.",

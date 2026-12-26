@@ -156,6 +156,13 @@ export interface OrderItem {
   productName: string;
   product_name?: string;
 
+  variationName?: string | null;
+variationSku?: string | null;
+variationAttributes?:
+  | Record<string, unknown>
+  | OrderVariationAttribute[]
+  | null;
+productSku?: string | null;
   sku?: string | null;
 
   image?: string | null;

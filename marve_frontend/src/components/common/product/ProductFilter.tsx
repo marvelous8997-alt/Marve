@@ -10,7 +10,7 @@ export interface ProductFilterValues {
   categories: string[];
   minPrice: number;
   maxPrice: number;
-  availability: "all" | "in-stock";
+  availability: "all" | "in-stock" | "out-of-stock";
 }
 
 interface ProductFilterProps {
@@ -106,14 +106,14 @@ export default function ProductFilter({
 
   /* ========================= Availability ========================= */
 
-  const handleAvailabilityChange = (
-    availability: "all" | "in-stock",
-  ) => {
-    updateFilters({
-      ...filters,
-      availability,
-    });
-  };
+    const handleAvailabilityChange = (
+      availability: "all" | "in-stock" | "out-of-stock",
+    ) => {
+      updateFilters({
+        ...filters,
+        availability,
+      });
+    };
 
   /* ========================= Clear ========================= */
 
@@ -400,109 +400,139 @@ export default function ProductFilter({
         )}
       </div>
 
-      {/* ========================= Availability ========================= */}
+{/* ========================= Availability ========================= */}
 
-      <div className="py-5">
-        <button
-          type="button"
-          onClick={() => toggleSection("availability")}
-          className="flex w-full items-center justify-between text-left"
+<div className="py-5">
+  <button
+    type="button"
+    onClick={() => toggleSection("availability")}
+    className="flex w-full items-center justify-between text-left"
+  >
+    <span className="text-sm font-semibold text-[#39312B]">
+      Availability
+    </span>
+
+    {openSections.availability ? (
+      <ChevronUp
+        size={17}
+        strokeWidth={1.6}
+        className="text-[#8A7D72]"
+      />
+    ) : (
+      <ChevronDown
+        size={17}
+        strokeWidth={1.6}
+        className="text-[#8A7D72]"
+      />
+    )}
+  </button>
+
+  {openSections.availability && (
+    <div className="mt-4 space-y-3">
+      {/* All Products */}
+
+      <label className="group flex cursor-pointer items-center gap-3">
+        <input
+          type="radio"
+          name="availability"
+          checked={filters.availability === "all"}
+          onChange={() => handleAvailabilityChange("all")}
+          className="peer sr-only"
+        />
+
+        <span
+          className={`flex h-[17px] w-[17px] items-center justify-center rounded-full border transition-all duration-200 ${
+            filters.availability === "all"
+              ? "border-[#6B3E1E]"
+              : "border-[#CFC2B6] group-hover:border-[#A66A32]"
+          }`}
         >
-          <span className="text-sm font-semibold text-[#39312B]">
-            Availability
-          </span>
-
-          {openSections.availability ? (
-            <ChevronUp
-              size={17}
-              strokeWidth={1.6}
-              className="text-[#8A7D72]"
-            />
-          ) : (
-            <ChevronDown
-              size={17}
-              strokeWidth={1.6}
-              className="text-[#8A7D72]"
-            />
+          {filters.availability === "all" && (
+            <span className="h-2 w-2 rounded-full bg-[#6B3E1E]" />
           )}
-        </button>
+        </span>
 
-        {openSections.availability && (
-          <div className="mt-4 space-y-3">
-            {/* All Products */}
+        <span
+          className={`text-sm ${
+            filters.availability === "all"
+              ? "font-medium text-[#6B3E1E]"
+              : "text-[#6F6258]"
+          }`}
+        >
+          All Products
+        </span>
+      </label>
 
-            <label className="group flex cursor-pointer items-center gap-3">
-              <input
-                type="radio"
-                name="availability"
-                checked={filters.availability === "all"}
-                onChange={() =>
-                  handleAvailabilityChange("all")
-                }
-                className="peer sr-only"
-              />
+      {/* In Stock */}
 
-              <span
-                className={`flex h-[17px] w-[17px] items-center justify-center rounded-full border transition-all duration-200 ${
-                  filters.availability === "all"
-                    ? "border-[#6B3E1E]"
-                    : "border-[#CFC2B6] group-hover:border-[#A66A32]"
-                }`}
-              >
-                {filters.availability === "all" && (
-                  <span className="h-2 w-2 rounded-full bg-[#6B3E1E]" />
-                )}
-              </span>
+      <label className="group flex cursor-pointer items-center gap-3">
+        <input
+          type="radio"
+          name="availability"
+          checked={filters.availability === "in-stock"}
+          onChange={() => handleAvailabilityChange("in-stock")}
+          className="peer sr-only"
+        />
 
-              <span
-                className={`text-sm ${
-                  filters.availability === "all"
-                    ? "font-medium text-[#6B3E1E]"
-                    : "text-[#6F6258]"
-                }`}
-              >
-                All Products
-              </span>
-            </label>
+        <span
+          className={`flex h-[17px] w-[17px] items-center justify-center rounded-full border transition-all duration-200 ${
+            filters.availability === "in-stock"
+              ? "border-[#6B3E1E]"
+              : "border-[#CFC2B6] group-hover:border-[#A66A32]"
+          }`}
+        >
+          {filters.availability === "in-stock" && (
+            <span className="h-2 w-2 rounded-full bg-[#6B3E1E]" />
+          )}
+        </span>
 
-            {/* In Stock */}
+        <span
+          className={`text-sm ${
+            filters.availability === "in-stock"
+              ? "font-medium text-[#6B3E1E]"
+              : "text-[#6F6258]"
+          }`}
+        >
+          In Stock
+        </span>
+      </label>
 
-            <label className="group flex cursor-pointer items-center gap-3">
-              <input
-                type="radio"
-                name="availability"
-                checked={filters.availability === "in-stock"}
-                onChange={() =>
-                  handleAvailabilityChange("in-stock")
-                }
-                className="peer sr-only"
-              />
+      {/* Out of Stock */}
 
-              <span
-                className={`flex h-[17px] w-[17px] items-center justify-center rounded-full border transition-all duration-200 ${
-                  filters.availability === "in-stock"
-                    ? "border-[#6B3E1E]"
-                    : "border-[#CFC2B6] group-hover:border-[#A66A32]"
-                }`}
-              >
-                {filters.availability === "in-stock" && (
-                  <span className="h-2 w-2 rounded-full bg-[#6B3E1E]" />
-                )}
-              </span>
+      <label className="group flex cursor-pointer items-center gap-3">
+        <input
+          type="radio"
+          name="availability"
+          checked={filters.availability === "out-of-stock"}
+          onChange={() => handleAvailabilityChange("out-of-stock")}
+          className="peer sr-only"
+        />
 
-              <span
-                className={`text-sm ${
-                  filters.availability === "in-stock"
-                    ? "font-medium text-[#6B3E1E]"
-                    : "text-[#6F6258]"
-                }`}
-              >
-                In Stock
-              </span>
-            </label>
-          </div>
-        )}
-      </div>
+        <span
+          className={`flex h-[17px] w-[17px] items-center justify-center rounded-full border transition-all duration-200 ${
+            filters.availability === "out-of-stock"
+              ? "border-[#6B3E1E]"
+              : "border-[#CFC2B6] group-hover:border-[#A66A32]"
+          }`}
+        >
+          {filters.availability === "out-of-stock" && (
+            <span className="h-2 w-2 rounded-full bg-[#6B3E1E]" />
+          )}
+        </span>
+
+        <span
+          className={`text-sm ${
+            filters.availability === "out-of-stock"
+              ? "font-medium text-[#6B3E1E]"
+              : "text-[#6F6258]"
+          }`}
+        >
+          Out of Stock
+        </span>
+      </label>
+    </div>
+  )}
+</div>
     </aside>
   );
 }
