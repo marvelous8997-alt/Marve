@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import Navbar from "@/src/components/common/Navbar";
@@ -18,7 +18,7 @@ import type {
 
 const PAGE_SIZE = 12;
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -286,4 +286,19 @@ export default function SearchPage() {
     </>
   );
 
+}
+
+
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-white">
+          <Loader2 size={24} className="animate-spin text-[#6B3E1E]" />
+        </div>
+      }
+    >
+      <SearchPageContent />
+    </Suspense>
+  );
 }
